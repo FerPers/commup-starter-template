@@ -212,7 +212,8 @@
       "lineups": "Line-ups",
       "requirements": "ITR requirements",
       "untyped": "Without type",
-      "ai": "AI adjustments"
+      "ai": "AI adjustments",
+      "parents": "Parent equipment"
     },
     "entity": {
       "tag": "Tag",
@@ -1770,7 +1771,8 @@
       "engRevision": "Revision",
       "yesPreservation": "Yes",
       "noPreservation": "No",
-      "fieldCriticality": "Criticality"
+      "fieldCriticality": "Criticality",
+      "fieldService": "Service"
     },
     "edit": {
       "sectionBasic": "Basic information",
@@ -1817,7 +1819,9 @@
       "phRevision": "E.g.: Rev. C",
       "phIo": "E.g.: AI-100",
       "phJb": "E.g.: JB-101A",
-      "phMounting": "E.g.: TYP-INST-001"
+      "phMounting": "E.g.: TYP-INST-001",
+      "fieldService": "Service",
+      "phService": "E.g. Pressure measurement at discharge of pump P-762005B"
     },
     "docs": {
       "sectionTitle": "P&ID Documents",
@@ -7765,7 +7769,8 @@
       "sil_level": "SIL",
       "equipment_type_id": "Equipment type",
       "subsystem_id": "Subsystem",
-      "discipline_id": "Discipline"
+      "discipline_id": "Discipline",
+      "service": "Service"
     },
     "xlsx": {
       "row": "Row",
@@ -7785,7 +7790,8 @@
     },
     "fromSites": "Each site in the «SE / Site» (or «Area») column became a subsystem of the file system: {subsystems} subsystems. Check them in the «Area / System / Subsystem» column.",
     "siteHint": "The file has a site or area column with {n} values and no «System» was given: they would become areas and the tags would go to the general system. For one subsystem per site, enter the system and read the file again.",
-    "siteApply": "Apply and read again"
+    "siteApply": "Apply and read again",
+    "reviewParents": "Review parent equipment"
   },
   "SignalImport": {
     "title": "Import Signal List",
@@ -8988,6 +8994,12 @@
       "saveError": "The red-line could not be saved.",
       "reasonRequired": "To reject, write the reason (at least {min} characters).",
       "commentEmpty": "Write the comment."
+    },
+    "tagParents": {
+      "cycle": "That equipment is already part of this tag: they would contain each other",
+      "tooDeep": "Equipment and components are limited to 4 levels",
+      "otherProject": "The equipment does not belong to this project",
+      "notFound": "Tag not found"
     }
   },
   "PdfReports": {
@@ -9267,7 +9279,65 @@
       "title": "To resolve",
       "general": "{n, plural, one {# tag is} other {# tags are}} in the general system (no system in the list nor a known P&ID).",
       "untyped": "{n, plural, one {# tag has} other {# tags have}} no equipment type: without a type they have no required ITRs.",
-      "open": "View"
+      "open": "View",
+      "parents": "{n, plural, one {# tag with a “Service” text needs} other {# tags with a “Service” text need}} a parent equipment review."
+    }
+  },
+  "TagParents": {
+    "belongs": "Belongs to",
+    "noneDecided": "No parent equipment",
+    "undecided": "No equipment assigned",
+    "change": "Change",
+    "assign": "Assign equipment",
+    "cancel": "Cancel",
+    "setNone": "Does not belong to any equipment",
+    "search": "Search equipment by tag or description",
+    "searchComponent": "Search a tag to add as a component",
+    "noResults": "No tag matches",
+    "searching": "Searching…",
+    "components": "Components",
+    "componentsHint": "Information only: it does not change subsystems, ITRs, certificates or milestones.",
+    "add": "Add",
+    "empty": "No tag belongs to this equipment.",
+    "total": "Equipment and components: ITR {approved} of {total}",
+    "itr": "ITR {approved} of {total}",
+    "noItr": "No ITR",
+    "punchA": "{n} punch A",
+    "review": {
+      "back": "Tags & equipment",
+      "title": "Parent equipment of each tag",
+      "subtitle": "Proposals from the “Service” column of the lists. The parent is information only: it does not move subsystems or change ITRs, certificates or milestones.",
+      "groups": "Match type",
+      "kind": {
+        "single": "One match",
+        "several": "Cites several",
+        "missing": "Not loaded",
+        "none": "No citation"
+      },
+      "hint": {
+        "single": "The service text cites a single loaded tag.",
+        "several": "The service text cites several tags: choose which one it belongs to, or “No equipment”.",
+        "missing": "The service text cites a tag that is not loaded. Load it or fix the service text on the tag page.",
+        "none": "The service text cites no tag. If it belongs to no equipment (for example zone F&G), mark it as such."
+      },
+      "choose": "Choose…",
+      "noEquipment": "No equipment",
+      "parentOf": "Equipment of {tag}",
+      "select": "Select {tag}",
+      "selectAll": "Select all ({n})",
+      "otherSubsystem": "They are in different subsystems ({a} and {b}). This is allowed.",
+      "notLoaded": "Not loaded: {list}",
+      "accept": "Accept selected ({n})",
+      "markNone": "Mark as no equipment ({n})",
+      "saving": "Saving…",
+      "more": "Show more ({n})",
+      "emptyKind": "Nothing to review in this group.",
+      "emptyAll": "No tags to review. Proposals come from the “Service” column: import it from Engineering load.",
+      "readOnly": "Owner, Administrator and Architect decide.",
+      "truncated": "Showing the first {n} tags; the rest appear as you decide these.",
+      "done": "{n, plural, one {# tag saved} other {# tags saved}}.",
+      "skipped": "{n, plural, one {# was} other {# were}} already decided and left untouched.",
+      "failed": "Not saved:"
     }
   }
 }

@@ -47,6 +47,7 @@ export default function TagEditForm({ tag, projectId, onCancel, canDelete }: {
     revision:         tag.revision         ?? '',
     fluid_type:       tag.fluid_type       ?? '',
     mounting_typical: tag.mounting_typical ?? '',
+    service:          tag.service          ?? '',
   })
 
   const set = (k: string, v: string | boolean) => setForm(f => ({ ...f, [k]: v }))
@@ -93,6 +94,7 @@ export default function TagEditForm({ tag, projectId, onCancel, canDelete }: {
         revision:         form.revision.trim() || null,
         fluid_type:       form.fluid_type.trim() || null,
         mounting_typical: form.mounting_typical.trim() || null,
+        service:          form.service.trim() || null,
       })
       if (res.error) {
         setError(res.error)
@@ -121,6 +123,10 @@ export default function TagEditForm({ tag, projectId, onCancel, canDelete }: {
 
           <FormField label={t('edit.fieldDescription')} style={{ gridColumn: '1 / -1' }}>
             <input style={inputStyle} value={form.description} onChange={e => set('description', e.target.value)} />
+          </FormField>
+
+          <FormField label={t('edit.fieldService')} style={{ gridColumn: '1 / -1' }}>
+            <input style={inputStyle} placeholder={t('edit.phService')} value={form.service} onChange={e => set('service', e.target.value)} />
           </FormField>
 
           <FormField label={t('edit.fieldManufacturer')}>

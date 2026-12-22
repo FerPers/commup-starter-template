@@ -31,7 +31,7 @@ export default async function EngineeringLoadPage({ params }: { params: Promise<
     return [d.code.toUpperCase(), count ?? 0] as const
   }))
   const disc = new Map(byDiscipline)
-  const [total, safety, untyped, general, signals, vendors, matrices, pids] = await Promise.all([
+  const [total, safety, untyped, general, signals, vendors, matrices, pids, parents] = await Promise.all([
     tagCount(),
     tagCount().eq('criticality', 'safety'),
     tagCount().is('equipment_type_id', null),
@@ -41,6 +41,7 @@ export default async function EngineeringLoadPage({ params }: { params: Promise<
     supabase.from('vendor_packages').select('id', { count: 'exact', head: true }).eq('project_id', id),
     supabase.from('ce_matrices').select('id', { count: 'exact', head: true }).eq('project_id', id),
     supabase.from('documents').select('id', { count: 'exact', head: true }).eq('project_id', id).eq('doc_type', 'pid'),
+    tagCount().is('parent_source', null).not('service', 'is', null),
   ]).then(rs => rs.map(r => r.count ?? 0))
 
   const p = `/projects/${id}`
@@ -60,6 +61,7 @@ export default async function EngineeringLoadPage({ params }: { params: Promise<
   const issues = [
     general > 0 && { text: t('issues.general', { n: general }), href: `${p}/tags?view=tree` },
     untyped > 0 && { text: t('issues.untyped', { n: untyped }), href: `${p}/itrs/requirements/untyped` },
+    parents > 0 && { text: t('issues.parents', { n: parents }), href: `${p}/tags/parents` },
   ].filter((x): x is { text: string; href: string } => !!x)
 
   const card: React.CSSProperties = { background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: 12 }

@@ -23,14 +23,14 @@ function downloadTemplate(disciplineCode: string) {
     ...baseHeaders,
     ...(isMec  ? ['FLUID TYPE']       : []),
     ...(isInst ? ['MOUNTING TYPICAL', 'JUNCTION BOX', 'SIL'] : []),
-    'CRITICALITY',
+    'CRITICALITY', 'SERVICE',
   ]
   const sample =
     isInst
-      ? [['FT-101', 'Flow transmitter feed water', 'FT', 'AREA-01', 'Process Area', 'SYS-01', 'Water System', 'SS-01', 'Feedwater', 'P&ID-1001', 'Rosemount', '3051S', 'SN12345', 'NO', 'DS-FT-101', 'B', '0', '100', 'psi', 'TYP-INST-001', 'JB-101', 'SIL2', 'Safety']]
+      ? [['FT-101', 'Flow transmitter feed water', 'FT', 'AREA-01', 'Process Area', 'SYS-01', 'Water System', 'SS-01', 'Feedwater', 'P&ID-1001', 'Rosemount', '3051S', 'SN12345', 'NO', 'DS-FT-101', 'B', '0', '100', 'psi', 'TYP-INST-001', 'JB-101', 'SIL2', 'Safety', 'Feed water flow at discharge of pump P-101A']]
       : disciplineCode === 'ELEC'
-        ? [['SWG-CPF-1', 'Medium Voltage Switchgear', 'SWG', 'AREA-02', 'Power Room', 'SYS-02', 'MV System', 'SS-02', 'Distribution', '', 'ABB', 'UniGear', '', 'NO', 'DS-SWG-CPF-1', '', '', '', '', 'Process']]
-        : [['P-101A', 'Booster Pump', 'P', 'AREA-01', 'Process Area', 'SYS-03', 'Pump System', 'SS-03', 'Booster', '', 'Grundfos', 'CM5-A', '', 'NO', 'DS-P-101A', '', '', '', '', 'Gas Natural', 'Normal']]
+        ? [['SWG-CPF-1', 'Medium Voltage Switchgear', 'SWG', 'AREA-02', 'Power Room', 'SYS-02', 'MV System', 'SS-02', 'Distribution', '', 'ABB', 'UniGear', '', 'NO', 'DS-SWG-CPF-1', '', '', '', '', 'Process', '']]
+        : [['P-101A', 'Booster Pump', 'P', 'AREA-01', 'Process Area', 'SYS-03', 'Pump System', 'SS-03', 'Booster', '', 'Grundfos', 'CM5-A', '', 'NO', 'DS-P-101A', '', '', '', '', 'Gas Natural', 'Normal', '']]
   const ws = XLSX.utils.aoa_to_sheet([headers, ...sample])
   XLSX.utils.book_append_sheet(wb, ws, 'Tags')
   XLSX.writeFile(wb, `CommUp_${disciplineCode || 'Tags'}_Template.xlsx`)
@@ -607,7 +607,10 @@ export default function ImportWizard({
               <button onClick={() => downloadErrors(result.errors, fileName, ti)} style={{ marginTop: '8px', padding: '6px 12px', fontSize: '12px', borderRadius: '6px', border: '1px solid var(--danger-300)', background: 'var(--card-bg)', color: 'var(--danger-700)', cursor: 'pointer' }}>⬇ {ti('downloadErrors')}</button>
             </div>
           )}
-          <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
+          <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+            {rows.some(r => r.service) && (
+              <Link href={`/projects/${projectId}/tags/parents`} style={{ padding: '10px 22px', background: 'var(--card-bg)', color: 'var(--primary-700)', border: '1px solid var(--primary-200)', borderRadius: '8px', fontSize: '13px', fontWeight: 600, textDecoration: 'none' }}>{ti('reviewParents')} →</Link>
+            )}
             <Link href={`/projects/${projectId}/tags`} style={{ padding: '10px 22px', background: 'var(--primary-600)', color: '#fff', borderRadius: '8px', fontSize: '13px', fontWeight: 500, textDecoration: 'none' }}>{ti('viewTags')} →</Link>
             <button onClick={() => { setStep('upload'); setParsedRows([]); setFileName(null); setExistingTags(null); setResult(null) }} style={{ padding: '10px 22px', background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '13px', color: 'var(--text-muted)', cursor: 'pointer' }}>{ti('importMore')}</button>
           </div>
@@ -621,7 +624,7 @@ export default function ImportWizard({
 // Nombres legibles de las columnas de BD en la vista previa: TagImport.field.<columna>.
 const FIELD_KEYS = [
   'description', 'manufacturer', 'model', 'serial_number', 'preservation_required', 'pid_drawing', 'datasheet_number',
-  'revision', 'range_min', 'range_max', 'eng_unit', 'junction_box', 'fluid_type', 'mounting_typical', 'criticality',
+  'revision', 'range_min', 'range_max', 'eng_unit', 'junction_box', 'fluid_type', 'mounting_typical', 'service', 'criticality',
   'sil_level', 'equipment_type_id', 'subsystem_id', 'discipline_id',
 ]
 

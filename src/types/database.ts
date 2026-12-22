@@ -158,6 +158,9 @@ export interface Tag {
   revision: string | null
   fluid_type: string | null
   mounting_typical: string | null
+  service: string | null
+  parent_tag_id: string | null
+  parent_source: 'manual' | 'service' | 'none' | null
   created_at: string
 }
 

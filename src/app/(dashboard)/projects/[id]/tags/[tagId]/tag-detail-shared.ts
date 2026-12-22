@@ -91,6 +91,7 @@ export type Tag = {
   revision: string | null
   fluid_type: string | null
   mounting_typical: string | null
+  service: string | null
   disciplines: Discipline
   subsystems: Subsystem
 }

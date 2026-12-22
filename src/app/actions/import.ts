@@ -39,6 +39,8 @@ export interface TagRow {
   junction_box?: string
   fluid_type?: string
   mounting_typical?: string
+  /** Texto «SERVICIO» de la lista; de ahí se propone el equipo padre (/tags/parents). */
+  service?: string
   /** safety / process / normal; ausente = no se toca (con SIL declarado se sugiere safety). */
   criticality?: Criticality
   /** 'SIL1'…'SIL4' o 'None'; ausente = no se toca. */

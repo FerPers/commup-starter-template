@@ -17,7 +17,7 @@ import { isCriticality, suggestCriticality } from '@/lib/tags/criticality'
 export const TAG_FIELDS = [
   'description', 'manufacturer', 'model', 'serial_number', 'preservation_required', 'pid_drawing',
   'datasheet_number', 'revision', 'range_min', 'range_max', 'eng_unit', 'junction_box', 'fluid_type',
-  'mounting_typical', 'criticality', 'sil_level', 'equipment_type', 'subsystem',
+  'mounting_typical', 'service', 'criticality', 'sil_level', 'equipment_type', 'subsystem',
 ] as const
 export type TagField = (typeof TAG_FIELDS)[number]
 
@@ -27,7 +27,7 @@ const DB_COLUMN: Partial<Record<TagField, string>> = {
   preservation_required: 'preservation_required', pid_drawing: 'pid_drawing', datasheet_number: 'datasheet_number',
   revision: 'revision', range_min: 'range_min', range_max: 'range_max', eng_unit: 'eng_unit',
   junction_box: 'junction_box', fluid_type: 'fluid_type', mounting_typical: 'mounting_typical',
-  criticality: 'criticality', sil_level: 'sil_level',
+  service: 'service', criticality: 'criticality', sil_level: 'sil_level',
 }
 
 export type TagRowValues = {
@@ -46,6 +46,7 @@ export type TagRowValues = {
   junction_box?: string
   fluid_type?: string
   mounting_typical?: string
+  service?: string
   criticality?: string
   sil_level?: string
 }
@@ -159,7 +160,7 @@ export function presentFromColumns(found: Iterable<string>): Set<TagField> {
     preservation: 'preservation_required', pid_drawing: 'pid_drawing', datasheet: 'datasheet_number',
     datasheet_rev: 'revision', range_min: 'range_min', range_max: 'range_max', eng_unit: 'eng_unit',
     junction_box: 'junction_box', fluid_type: 'fluid_type', mounting_typical: 'mounting_typical',
-    criticality: 'criticality', sil: 'sil_level', equipment_type: 'equipment_type', subsystem_code: 'subsystem',
+    service: 'service', criticality: 'criticality', sil: 'sil_level', equipment_type: 'equipment_type', subsystem_code: 'subsystem',
   }
   const out = new Set<TagField>()
   for (const key of found) if (map[key]) out.add(map[key])

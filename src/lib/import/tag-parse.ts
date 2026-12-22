@@ -36,6 +36,8 @@ export const TAG_COLUMNS: ColumnKeywords = {
   mounting_typical: ['MOUNTING TYPICAL', 'TYPICAL', 'TIPICO DE MONTAJE', 'TIPICO MONTAJE', 'TÍPICO', 'TIPICO'],
   criticality:      ['CRITICALITY', 'CRITICIDAD', 'CRITICO', 'CRÍTICO'],
   sil:              ['SIL', 'SIL LEVEL', 'NIVEL SIL', 'SIL_LEVEL'],
+  // «SERVICIO» de las listas: el texto que cita el equipo («descarga de bomba P-762005B», src/lib/tags/parents.ts).
+  service:          ['=SERVICIO', '=SERVICE', '=DESCRIPCION DEL SERVICIO', '=SERVICE DESCRIPTION'],
   // «TIPO» solo exacto: en parcial se quedaba con «TIPO SEÑAL» (24 VDC, 4-20 mA) y el tipo por prefijo no corría.
   equipment_type:   ['EQUIPMENT TYPE', 'TIPO DE EQUIPO', 'TIPO EQUIPO', 'EQUIPMENT_TYPE', '=TIPO'],
 }
@@ -110,6 +112,7 @@ export function parseTagRows(
         junction_box:         get('junction_box')       || undefined,
         fluid_type:           get('fluid_type')         || undefined,
         mounting_typical:     get('mounting_typical')   || undefined,
+        service:              get('service')            || undefined,
         equipment_type_code:  get('equipment_type')     || undefined,
         criticality:          parseCriticality(get('criticality')) ?? defaults.criticality,
         sil_level:            parseSilLevel(get('sil')),

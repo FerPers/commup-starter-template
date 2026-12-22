@@ -47,6 +47,8 @@ export default function TagDetail({
   tagPhotos,
   initialTab = 'overview',
   requirementsSlot,
+  parentSlot,
+  componentsSlot,
 }: {
   tag: Tag
   projectId: string
@@ -73,6 +75,10 @@ export default function TagDetail({
   initialTab?: TagTab
   /** R2a: panel «ITR requeridos» (lo arma la página en el servidor) arriba de la pestaña ITR. */
   requirementsSlot?: React.ReactNode
+  /** «Pertenece a …», bajo la descripción. */
+  parentSlot?: React.ReactNode
+  /** Tarjeta «Componentes», arriba del Resumen. */
+  componentsSlot?: React.ReactNode
 }) {
   const t = useTranslations('Tags')
   const [activeTab, setActiveTabState] = useState<Tab>(initialTab)
@@ -173,6 +179,7 @@ export default function TagDetail({
               <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: '4px 0 0', lineHeight: '1.4' }}>
                 {tag.description ?? '—'}
               </p>
+              {parentSlot}
               {(tag.manufacturer ?? tag.model ?? tag.serial_number) && (
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '5px 0 0', fontFamily: 'ui-monospace, monospace' }}>
                   {[tag.manufacturer, tag.model].filter(Boolean).join(' · ')}
@@ -358,6 +365,7 @@ export default function TagDetail({
                 onClose={() => setMoveOpen(false)}
               />
             )}
+            {activeTab === 'overview'     && componentsSlot}
             {activeTab === 'overview'     && <TagOverviewTab tag={tag} area={area} sys={sys} sub={sub} pidSignedUrl={pidSignedUrl} projectId={projectId} canEdit={canEdit} />}
             {activeTab === 'itrs'         && requirementsSlot}
             {activeTab === 'itrs'         && (

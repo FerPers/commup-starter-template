@@ -212,7 +212,8 @@
       "lineups": "Line-ups",
       "requirements": "Requisitos ITR",
       "untyped": "Sin tipo",
-      "ai": "Ajustes con IA"
+      "ai": "Ajustes con IA",
+      "parents": "Equipo de cada tag"
     },
     "entity": {
       "tag": "Tag",
@@ -1770,7 +1771,8 @@
       "engRevision": "Revisión",
       "yesPreservation": "Sí",
       "noPreservation": "No",
-      "fieldCriticality": "Criticidad"
+      "fieldCriticality": "Criticidad",
+      "fieldService": "Servicio"
     },
     "edit": {
       "sectionBasic": "Información básica",
@@ -1817,7 +1819,9 @@
       "phRevision": "Ej: Rev. C",
       "phIo": "Ej: AI-100",
       "phJb": "Ej: JB-101A",
-      "phMounting": "Ej: TYP-INST-001"
+      "phMounting": "Ej: TYP-INST-001",
+      "fieldService": "Servicio",
+      "phService": "Ej.: Medición de presión en descarga de bomba P-762005B"
     },
     "docs": {
       "sectionTitle": "Documentos P&ID",
@@ -7765,7 +7769,8 @@
       "sil_level": "SIL",
       "equipment_type_id": "Tipo de equipo",
       "subsystem_id": "Subsistema",
-      "discipline_id": "Disciplina"
+      "discipline_id": "Disciplina",
+      "service": "Servicio"
     },
     "xlsx": {
       "row": "Fila",
@@ -7785,7 +7790,8 @@
     },
     "fromSites": "Cada sitio de la columna «SE / Sitio» (o «Área») quedó como subsistema del sistema del archivo: {subsystems} subsistemas. Revísalos en la columna «Área / Sistema / Subsistema».",
     "siteHint": "El archivo trae una columna de sitio o área con {n} valores y no indicaste «Sistema»: quedarían como áreas y los tags en el sistema general. Para un subsistema por sitio, escribe el sistema y vuelve a leer el archivo.",
-    "siteApply": "Aplicar y volver a leer"
+    "siteApply": "Aplicar y volver a leer",
+    "reviewParents": "Revisar a qué equipo pertenecen"
   },
   "SignalImport": {
     "title": "Importar Lista de Señales",
@@ -8988,6 +8994,12 @@
       "saveError": "No se pudo guardar el red-line.",
       "reasonRequired": "Para rechazar, escribe el motivo (al menos {min} caracteres).",
       "commentEmpty": "Escribe el comentario."
+    },
+    "tagParents": {
+      "cycle": "Ese equipo ya es parte de este tag: quedarían uno dentro del otro",
+      "tooDeep": "Máximo 4 niveles de equipo y componentes",
+      "otherProject": "El equipo no pertenece a este proyecto",
+      "notFound": "Tag no encontrado"
     }
   },
   "PdfReports": {
@@ -9267,7 +9279,65 @@
       "title": "Por resolver",
       "general": "{n, plural, one {# tag está} other {# tags están}} en el sistema general (sin sistema en la lista ni P&ID conocido).",
       "untyped": "{n, plural, one {# tag no tiene} other {# tags no tienen}} tipo de equipo: sin tipo no tienen ITR requeridos.",
-      "open": "Ver"
+      "open": "Ver",
+      "parents": "{n, plural, one {# tag con «Servicio» está} other {# tags con «Servicio» están}} por revisar: falta decir a qué equipo pertenecen."
+    }
+  },
+  "TagParents": {
+    "belongs": "Pertenece a",
+    "noneDecided": "Sin equipo padre",
+    "undecided": "Sin equipo asignado",
+    "change": "Cambiar",
+    "assign": "Asignar equipo",
+    "cancel": "Cancelar",
+    "setNone": "No pertenece a ningún equipo",
+    "search": "Buscar equipo por tag o descripción",
+    "searchComponent": "Buscar tag para agregar como componente",
+    "noResults": "Ningún tag coincide",
+    "searching": "Buscando…",
+    "components": "Componentes",
+    "componentsHint": "Solo informa: no cambia subsistemas, ITR, certificados ni liberaciones.",
+    "add": "Agregar",
+    "empty": "Ningún tag pertenece a este equipo.",
+    "total": "Equipo y componentes: ITR {approved} de {total}",
+    "itr": "ITR {approved} de {total}",
+    "noItr": "Sin ITR",
+    "punchA": "{n} punch A",
+    "review": {
+      "back": "Tags y equipos",
+      "title": "A qué equipo pertenece cada tag",
+      "subtitle": "Propuestas a partir de la columna «Servicio» de las listas. El equipo solo informa: no mueve subsistemas ni cambia ITR, certificados o liberaciones.",
+      "groups": "Tipo de coincidencia",
+      "kind": {
+        "single": "Una coincidencia",
+        "several": "Cita varios",
+        "missing": "No existe",
+        "none": "Sin cita"
+      },
+      "hint": {
+        "single": "El servicio cita un solo tag cargado.",
+        "several": "El servicio cita varios tags: elige a cuál pertenece, o «Sin equipo».",
+        "missing": "El servicio cita un tag que no está cargado. Cárgalo o corrige el servicio en la ficha.",
+        "none": "El servicio no cita ningún tag. Si no pertenece a un equipo (por ejemplo F&G por zona), márcalo sin equipo."
+      },
+      "choose": "Elegir…",
+      "noEquipment": "Sin equipo",
+      "parentOf": "Equipo de {tag}",
+      "select": "Seleccionar {tag}",
+      "selectAll": "Seleccionar todos ({n})",
+      "otherSubsystem": "Están en subsistemas distintos ({a} y {b}). Se permite.",
+      "notLoaded": "No está cargado: {list}",
+      "accept": "Aceptar seleccionados ({n})",
+      "markNone": "Marcar sin equipo ({n})",
+      "saving": "Guardando…",
+      "more": "Mostrar más ({n})",
+      "emptyKind": "Nada por revisar en este grupo.",
+      "emptyAll": "No hay tags por revisar. Las propuestas salen de la columna «Servicio»: impórtala en Carga de ingeniería.",
+      "readOnly": "Deciden Propietario, Administrador y Arquitecto.",
+      "truncated": "Se muestran los primeros {n} tags; al decidirlos aparecen los demás.",
+      "done": "{n, plural, one {# tag guardado} other {# tags guardados}}.",
+      "skipped": "{n, plural, one {# ya estaba decidido} other {# ya estaban decididos}} y no se tocó.",
+      "failed": "No se guardaron:"
     }
   }
 }

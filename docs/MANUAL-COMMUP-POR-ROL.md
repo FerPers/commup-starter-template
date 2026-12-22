@@ -150,6 +150,7 @@ Esta es la secuencia típica de un proyecto. Cada fase termina en una **liberaci
 | Revisar sistemas, prioridades, límites y **dependencias** entre sistemas | Líder / Arquitecto | Proyecto › Sistemas → ficha › Dependencias |
 | Plantillas ITR (crear, importar del catálogo, activar revisiones) y matriz tipo de equipo × plantilla (con IA) | Arquitecto / Líder | Administración › Plantillas ITR › Matriz |
 | Tipo de equipo de los tags (por grupos con IA o uno a uno) | Arquitecto | ITR › Requisitos ITR › Clasificar sin tipo · ficha del tag › ITRs |
+| A qué equipo pertenece cada tag (propuestas desde «Servicio») | Arquitecto (en lote) / Líder (uno a uno) | Tags y equipos › ficha del tag · Carga de ingeniería › «Por resolver» |
 | Plantillas de preservación y PSSR | Líder | Administración › Plantillas |
 | Inventario de equipos de prueba calibrados | Líder | Administración › Equipos de prueba |
 | Registro de documentos (P&ID, hojas de datos…) y sus revisiones | Líder | Proyecto › Documentos |
@@ -341,6 +342,9 @@ Todo lo del administrador, y además: borrar proyectos, elegir el catálogo de p
 9. Vista previa (marca las existentes y los cambios) → **Importar**: crea las nuevas y actualiza las existentes, por lotes con progreso; los errores se descargan en un reporte. La jerarquía se crea sola; sin código, el tag va a GENERAL / GEN-SYS / GEN-SUB.
 10. Las columnas ausentes o las celdas vacías no se tocan; un tag con ITR o punch no cambia de subsistema por importación (la vista previa lo avisa).
 11. Errores comunes: disciplina inexistente → fila omitida; tags repetidos → gana la última fila (por eso puede haber menos tags que filas).
+12. **Servicio y equipo de cada tag:** la columna SERVICIO («Medición de presión en descarga de bomba P-762005B») queda en la ficha y de ella salen propuestas de a qué equipo pertenece el tag. Se revisan al terminar la importación («Revisar a qué equipo pertenecen») o desde *Carga de ingeniería › Por resolver*, en cuatro grupos: **Una coincidencia** (cita un solo tag cargado: selecciónalos y «Aceptar seleccionados»), **Cita varios** (elige cuál, o «Sin equipo»), **No existe** (cita un tag que no está cargado) y **Sin cita** (se pueden «Marcar sin equipo», p. ej. F&G por zona). El aviso ámbar dice que tag y equipo están en subsistemas distintos: se permite. En lote deciden Propietario, Administrador y Arquitecto; reimportar nunca cambia lo ya decidido.
+    - En la ficha del equipo (*Resumen › Componentes*) se ven sus componentes hasta 4 niveles (separador › válvula › solenoide), con ITR aprobados y punch A abiertos de cada uno y del conjunto. En la del componente, «Pertenece a …» bajo la descripción. Líder en adelante lo cambia con «Agregar», «Asignar equipo» o «Cambiar».
+    - El equipo solo informa: no mueve el tag de subsistema ni cambia ITR, certificados o liberaciones.
 
 **Orden recomendado para cargar la ingeniería de un proyecto nuevo** (probado con CPF Orotoy). La página *Configuración del proyecto › Carga de ingeniería* muestra estos pasos con lo que ya hay cargado de cada uno, el botón para importar y lo que queda por resolver (tags en el sistema general, tags sin tipo de equipo):
 1. Lista de **instrumentos** (INST) — fija los sistemas desde sus títulos.

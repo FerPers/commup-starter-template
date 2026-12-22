@@ -36,6 +36,7 @@ export interface TagUpdatePayload {
   revision?: string | null
   fluid_type?: string | null
   mounting_typical?: string | null
+  service?: string | null
 }
 
 export const deleteTag = withAuthOnly(

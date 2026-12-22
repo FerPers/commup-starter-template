@@ -10968,6 +10968,8 @@ export type Database = {
           model: string | null
           mounting_typical: string | null
           nfc_uid: string | null
+          parent_source: string | null
+          parent_tag_id: string | null
           pid_drawing: string | null
           preservation_required: boolean
           project_id: string
@@ -10975,6 +10977,7 @@ export type Database = {
           range_min: number | null
           revision: string | null
           serial_number: string | null
+          service: string | null
           signal_type: string | null
           sil_level: string | null
           sp_h: number | null
@@ -11002,6 +11005,8 @@ export type Database = {
           model?: string | null
           mounting_typical?: string | null
           nfc_uid?: string | null
+          parent_source?: string | null
+          parent_tag_id?: string | null
           pid_drawing?: string | null
           preservation_required?: boolean
           project_id: string
@@ -11009,6 +11014,7 @@ export type Database = {
           range_min?: number | null
           revision?: string | null
           serial_number?: string | null
+          service?: string | null
           signal_type?: string | null
           sil_level?: string | null
           sp_h?: number | null
@@ -11036,6 +11042,8 @@ export type Database = {
           model?: string | null
           mounting_typical?: string | null
           nfc_uid?: string | null
+          parent_source?: string | null
+          parent_tag_id?: string | null
           pid_drawing?: string | null
           preservation_required?: boolean
           project_id?: string
@@ -11043,6 +11051,7 @@ export type Database = {
           range_min?: number | null
           revision?: string | null
           serial_number?: string | null
+          service?: string | null
           signal_type?: string | null
           sil_level?: string | null
           sp_h?: number | null
@@ -11074,6 +11083,27 @@ export type Database = {
             columns: ["equipment_type_id"]
             isOneToOne: false
             referencedRelation: "equipment_types"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tags_parent_tag_id_fkey"
+            columns: ["parent_tag_id"]
+            isOneToOne: false
+            referencedRelation: "tag_360"
+            referencedColumns: ["tag_id"]
+          },
+          {
+            foreignKeyName: "tags_parent_tag_id_fkey"
+            columns: ["parent_tag_id"]
+            isOneToOne: false
+            referencedRelation: "tag_list_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tags_parent_tag_id_fkey"
+            columns: ["parent_tag_id"]
+            isOneToOne: false
+            referencedRelation: "tags"
             referencedColumns: ["id"]
           },
           {
@@ -14970,6 +15000,15 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_tag_parents: {
+        Args: {
+          p_items: Json
+          p_only_undecided?: boolean
+          p_project_id: string
+          p_source: string
+        }
+        Returns: Json
+      }
       set_template_client_codes: {
         Args: { p_codes: Json; p_level: string; p_project_id: string }
         Returns: number
@@ -15135,6 +15174,21 @@ export type Database = {
           discipline_color: string
           discipline_name: string
           n: number
+        }[]
+      }
+      tag_family: {
+        Args: { p_tag_id: string }
+        Returns: {
+          description: string
+          itr_approved: number
+          itr_total: number
+          level: number
+          parent_id: string
+          punch_a_open: number
+          service: string
+          subsystem_id: string
+          tag_id: string
+          tag_number: string
         }[]
       }
       tag_itr_requirements: {

@@ -39,6 +39,7 @@ export default function TagOverviewTab({ tag, area, sys, sub, pidSignedUrl, proj
       ),
     },
     { label: t('overview.fieldDiscipline'),   value: `${d.code} — ${d.name}` },
+    { label: t('overview.fieldService'),      value: tag.service ?? '—' },
     { label: t('overview.fieldManufacturer'), value: tag.manufacturer ?? '—' },
     { label: t('overview.fieldModel'),        value: tag.model ?? '—' },
     { label: t('overview.fieldSerial'),       value: tag.serial_number ?? '—' },

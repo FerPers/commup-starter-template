@@ -7,6 +7,8 @@ import { fetchAllRowsFlagged } from '@/lib/list/fetch-all'
 import TagDetail from './TagDetail'
 import TagRequirementsPanel, { type TagReq } from './TagRequirementsPanel'
 import TagTypeControl from './TagTypeControl'
+import { TagComponents, TagParentLine } from './TagFamily'
+import { splitFamily } from '@/lib/tags/parents'
 import type { ReqState, ReqOrigin } from '@/lib/itr/requirements'
 import { loadPidDrawings } from '@/lib/documents/pid'
 import { normalizePidRef } from '@/lib/excel/normalize'
@@ -58,7 +60,7 @@ export default async function TagDetailPage({
         range_min, range_max, eng_unit,
         sp_h, sp_hh, sp_l, sp_ll,
         signal_type, sil_level, criticality, io_address, junction_box, datasheet_number, revision,
-        fluid_type, mounting_typical,
+        fluid_type, mounting_typical, service, parent_source,
         equipment_type_id, equipment_types(id, code, name),
         disciplines(id, code, name, color),
         subsystems(
@@ -202,14 +204,17 @@ export default async function TagDetailPage({
   }
 
   // R2a: requisitos del tag (matriz aceptada + alcance + excepciones) y lo necesario para la cadena y «Agregar».
-  const [reqRes, { data: phases }, { data: scopeDiscs }, { data: clientCodes }] = await Promise.all([
+  const [reqRes, { data: phases }, { data: scopeDiscs }, { data: clientCodes }, familyRes] = await Promise.all([
     supabase.rpc('tag_itr_requirements', { p_project_id: projectId, p_tag_ids: [tagId] }),
     supabase.from('project_phases').select('id, code').eq('org_id', membership.org_id).order('order_index'),
     // bounded: disciplinas del alcance (decenas)
     supabase.from('project_disciplines').select('discipline_id, disciplines(name)').eq('project_id', projectId),
     // R2b: código del cliente por plantilla (proyecto > defecto de la org)
     supabase.rpc('template_client_codes_for', { p_project_id: projectId }),
+    supabase.rpc('tag_family', { p_tag_id: tagId }),
   ])
+  if (familyRes.error) throw new Error(familyRes.error.message)
+  const family = splitFamily(familyRes.data)
   const clientCode = new Map((clientCodes ?? []).map(c => [c.template_code, c.client_code]))
   const discName = new Map((scopeDiscs ?? []).map(d => [d.discipline_id, (d.disciplines)?.name ?? '—']))
   const phaseCode = new Map((phases ?? []).map(p => [p.id, p.code]))
@@ -266,6 +271,8 @@ export default async function TagDetailPage({
       preservationProcedures={preservationProcedures ?? []}
       tagPhotos={tagPhotos}
       initialTab={initialTab}
+      parentSlot={<TagParentLine projectId={projectId} tagId={tag.id} ancestors={family.ancestors} decidedNone={tag.parent_source === 'none'} canEdit={canMove} />}
+      componentsSlot={<TagComponents projectId={projectId} tagId={tag.id} components={family.components} totals={family.totals} canEdit={canMove} />}
       requirementsSlot={
         <>
         <TagTypeControl
