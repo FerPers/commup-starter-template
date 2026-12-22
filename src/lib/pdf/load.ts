@@ -5,7 +5,7 @@
  */
 
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { resolveTagData } from '@/lib/itr/tag-snapshot'
+import { resolveTagData, withCableData } from '@/lib/itr/tag-snapshot'
 import type { Database } from '@/types/supabase.generated'
 import type { ProcedurePdfInput } from './procedure'
 import type { PerformancePdfInput } from './performance-report'
@@ -343,7 +343,7 @@ export async function loadItrPdf(db: Db, x: { projectId: string; itrId: string; 
       ),
       itr_test_equipment ( used_on, calibrated_on, calibration_due, certificate_number, snapshot ),
       itr_continuity_scopes ( item_id, grouping_mode, quantity, shields, set_by, set_at, reason ),
-      tags ( tag_number, description, manufacturer, model, serial_number, datasheet_number, pid_drawing, range_min, range_max, eng_unit, revision ),
+      tags ( tag_number, description, manufacturer, model, serial_number, datasheet_number, pid_drawing, range_min, range_max, eng_unit, revision, tag_cables!tag_cables_tag_id_fkey(from_text, to_text, spec, conductors, voltage, length_m) ),
       projects ( code, name )
     `)
     .eq('id', x.itrId)
@@ -378,7 +378,7 @@ export async function loadItrPdf(db: Db, x: { projectId: string; itrId: string; 
     input: {
       ...itr,
       // A44: un ITR firmado se imprime con los datos del tag con los que se firmó, no con los de hoy.
-      tags: resolveTagData(itr.tags, itr.tag_snapshot, (itr.itr_signatures ?? []).length > 0).data,
+      tags: resolveTagData(withCableData(itr.tags), itr.tag_snapshot, (itr.itr_signatures ?? []).length > 0).data,
       document_refs: documentRefs,
       client_code: clientCode?.client_code ?? null,
       // snapshot es jsonb: la foto de calibración que copió el trigger al registrar el equipo.

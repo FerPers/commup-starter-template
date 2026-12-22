@@ -7,7 +7,7 @@ import { TAG_PREFIX_MAP, extractTagPrefix } from '@/lib/tag-types'
 // del tag se usa cuando el Excel no trae la columna TIPO EQUIPO.
 //
 // "Todo es tag": cables y líneas de tubería también son tags (con su tabla de
-// detalle); por eso CBL y LINE viven aquí.
+// detalle); por eso los CBL-* y LINE viven aquí.
 
 export type EquipmentCategory =
   | 'Instrumentos'
@@ -84,7 +84,12 @@ const EXTRA_TYPES: EquipmentTypeDefault[] = [
   { code: 'MZ',   name: 'Mezclador estático',      category: 'Estáticos', discipline: 'MECH' },
   { code: 'PKG',  name: 'Paquete (skid)',          category: 'Estáticos', discipline: 'MECH' },
   { code: 'TEA',  name: 'Tea (flare)',             category: 'Estáticos', discipline: 'MECH' },
-  { code: 'CBL',  name: 'Cable',                  category: 'Cables',     discipline: 'ELEC' },
+  // Cinco tipos de cable (decisión de Luis, 2026-12-22): cada uno se prueba distinto. Antes era un solo «CBL».
+  { code: 'CBL-MT',  name: 'Cable de media tensión',   category: 'Cables', discipline: 'ELEC' },
+  { code: 'CBL-BT',  name: 'Cable de baja tensión',    category: 'Cables', discipline: 'ELEC' },
+  { code: 'CBL-INS', name: 'Cable de instrumentación', category: 'Cables', discipline: 'INST' },
+  { code: 'CBL-FO',  name: 'Cable de fibra óptica',    category: 'Cables', discipline: 'TELE' },
+  { code: 'CBL-DAT', name: 'Cable de datos',           category: 'Cables', discipline: 'TELE' },
   { code: 'LINE', name: 'Línea de tubería',       category: 'Tubería',    discipline: 'PIPE' },
 ]
 

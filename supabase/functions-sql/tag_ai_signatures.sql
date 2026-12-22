@@ -34,7 +34,7 @@ BEGIN
   u AS (
     SELECT t.tag_number, t.description, t.discipline_id, t.equipment_type_id, t.sil_level, t.fluid_type, t.signal_type,
            public.tag_number_prefix(t.tag_number) AS prefix, public.tag_desc_norm(t.description) AS desc_norm
-    FROM tags t WHERE t.project_id = p_project_id AND t.equipment_type_id IS NOT NULL
+    FROM tags t WHERE t.project_id = p_project_id AND t.equipment_type_id IS NOT NULL AND t.kind = 'equipment'
   ),
   g AS (
     SELECT u.equipment_type_id, u.prefix, u.discipline_id, u.desc_norm, count(*)::int AS n,

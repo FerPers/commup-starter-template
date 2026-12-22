@@ -15,7 +15,7 @@ BEGIN
   WITH u AS (
     SELECT t.id, t.tag_number, t.description, t.discipline_id,
            public.tag_number_prefix(t.tag_number) AS prefix, public.tag_desc_norm(t.description) AS desc_norm
-    FROM tags t WHERE t.project_id = p_project_id AND t.equipment_type_id IS NULL
+    FROM tags t WHERE t.project_id = p_project_id AND t.equipment_type_id IS NULL AND t.kind = 'equipment'
   ),
   g AS (
     SELECT u.prefix, u.discipline_id, u.desc_norm, count(*)::int AS n,
@@ -36,7 +36,7 @@ BEGIN
   WITH typed AS (
     SELECT public.tag_number_prefix(t.tag_number) AS prefix, t.equipment_type_id
     FROM tags t JOIN projects p ON p.id = t.project_id
-    WHERE p.org_id = v_org AND t.equipment_type_id IS NOT NULL
+    WHERE p.org_id = v_org AND t.equipment_type_id IS NOT NULL AND t.kind = 'equipment'
   )
   SELECT COALESCE(jsonb_agg(jsonb_build_object('prefix', prefix, 'equipment_type_id', equipment_type_id, 'n', n) ORDER BY prefix, n DESC), '[]')
   INTO v_learned

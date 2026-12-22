@@ -145,7 +145,7 @@ Esta es la secuencia típica de un proyecto. Cada fase termina en una **liberaci
 | Activar tipos de registro controlado y qué liberación bloquea cada uno | Arquitecto | Administración › Tipos de registro |
 | Invitar usuarios y asignarles rol y empresa | Administrador | Administración › Usuarios / Empresas |
 | Designar firmantes por capacidad del proyecto | Propietario / Administrador | Proyecto › Firmantes |
-| Cargar la ingeniería (tags, señales, equipos, paquetes, C&E, P&ID) | Arquitecto | Configuración del proyecto › **Carga de ingeniería** (o el botón de importar de cada módulo) |
+| Cargar la ingeniería (tags, señales, equipos, cables, paquetes, C&E, P&ID) | Arquitecto | Configuración del proyecto › **Carga de ingeniería** (o el botón de importar de cada módulo) |
 | Importar el índice de señales y lazos (Excel) | Arquitecto | Señales y lazos › Importar señales |
 | Revisar sistemas, prioridades, límites y **dependencias** entre sistemas | Líder / Arquitecto | Proyecto › Sistemas → ficha › Dependencias |
 | Plantillas ITR (crear, importar del catálogo, activar revisiones) y matriz tipo de equipo × plantilla (con IA) | Arquitecto / Líder | Administración › Plantillas ITR › Matriz |
@@ -345,14 +345,21 @@ Todo lo del administrador, y además: borrar proyectos, elegir el catálogo de p
 12. **Servicio y equipo de cada tag:** la columna SERVICIO («Medición de presión en descarga de bomba P-762005B») queda en la ficha y de ella salen propuestas de a qué equipo pertenece el tag. Se revisan al terminar la importación («Revisar a qué equipo pertenecen») o desde *Carga de ingeniería › Por resolver*, en cuatro grupos: **Una coincidencia** (cita un solo tag cargado: selecciónalos y «Aceptar seleccionados»), **Cita varios** (elige cuál, o «Sin equipo»), **No existe** (cita un tag que no está cargado) y **Sin cita** (se pueden «Marcar sin equipo», p. ej. F&G por zona). El aviso ámbar dice que tag y equipo están en subsistemas distintos: se permite. En lote deciden Propietario, Administrador y Arquitecto; reimportar nunca cambia lo ya decidido.
     - En la ficha del equipo (*Resumen › Componentes*) se ven sus componentes hasta 4 niveles (separador › válvula › solenoide), con ITR aprobados y punch A abiertos de cada uno y del conjunto. En la del componente, «Pertenece a …» bajo la descripción. Líder en adelante lo cambia con «Agregar», «Asignar equipo» o «Cambiar».
     - El equipo solo informa: no mueve el tag de subsistema ni cambia ITR, certificados o liberaciones.
+13. **Cables:** cada cable es un tag, con su propio importador: *Carga de ingeniería › Cables*. Lee los listados de cables eléctricos, de instrumentos y de F&G (todas las hojas del archivo que tengan «Tag del cable», «Desde» y «Hasta») y muestra una revisión antes de guardar.
+    - **Tipo:** cada cable queda como de media tensión (1000 V o más), baja tensión, instrumentación, fibra óptica o datos. De eso dependen sus ITR requeridos. Si la organización no tiene esos tipos, se crean.
+    - **Ubicación:** toma el sistema de su equipo o instrumento de campo. Si ninguno de sus extremos está cargado, queda en el sistema general; al cargar el equipo, vuelve a subir la lista y se ubica (salvo que ya tenga ITR o punch). Por eso los cables van después de los equipos.
+    - **Lo que no se carga:** un número repetido con datos distintos, un «HOLD» o un número que ya existe como otro tag. No se inventa un sufijo: queda en «Por resolver» de la misma página, con un Excel para el TQ. Una fila repetida idéntica cuenta una vez.
+    - **Revisión nueva de la lista:** súbela con el mismo número de documento; actualiza sin duplicar. No cambia lo que se corrigió a mano en la ficha del cable («Corregir»: Propietario, Administrador, Arquitecto).
+    - *Tags y equipos* abre en «Equipos e instrumentos»; los botones «Cables» y «Todos» cambian la clase. La ficha de un equipo muestra sus cables conectados, y el ITR de un cable muestra e imprime desde, hasta, tipo, conductores y longitud de diseño.
 
 **Orden recomendado para cargar la ingeniería de un proyecto nuevo** (probado con CPF Orotoy). La página *Configuración del proyecto › Carga de ingeniería* muestra estos pasos con lo que ya hay cargado de cada uno, el botón para importar y lo que queda por resolver (tags en el sistema general, tags sin tipo de equipo):
 1. Lista de **instrumentos** (INST) — fija los sistemas desde sus títulos.
 2. Lista de **F&G** (INST, Sistema `SISTEMA F&G`, Criticidad Seguridad).
 3. Lista de **señales** (*Importar señales*, hojas ESD/F&G marcadas como seguridad) — crea los tags de equipos que solo aparecen en las señales (bombas, MOV) en su sistema.
 4. Listados **mecánicos** (MECH): rotativos, estáticos y paquetes — ubican por P&ID lo nuevo y corrigen la disciplina de lo que ya existía. Lista de **equipos eléctricos** (ELEC, Sistema `SISTEMA ELÉCTRICO`: un subsistema por sitio). La **lista de cargas** eléctricas no se importa como tags: trae las bombas que ya existen y las pasaría a ELEC.
-5. **Paquetes de vendor** desde el listado de paquetes (§5.19).
-6. **Matrices C&E** de proceso y de F&G (§5.17), cuando los equipos ya existen (si no, sus efectos quedan sin tag).
+5. **Cables** (eléctricos, instrumentos, F&G), cuando sus equipos ya existen.
+6. **Paquetes de vendor** desde el listado de paquetes (§5.19).
+7. **Matrices C&E** de proceso y de F&G (§5.17), cuando los equipos ya existen (si no, sus efectos quedan sin tag).
 Después de cada carga, revisa la vista previa: cantidad de tags, sistemas, avisos ámbar.
 
 ### 5.2 Plantillas ITR y asignación (líder+)

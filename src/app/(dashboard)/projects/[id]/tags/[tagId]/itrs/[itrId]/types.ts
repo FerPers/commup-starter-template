@@ -93,6 +93,8 @@ export type ItrData = {
     datasheet_number?: string | null; pid_drawing?: string | null
     range_min?: number | null; range_max?: number | null; eng_unit?: string | null
     revision?: string | null; junction_box?: string | null
+    cable_from?: string | null; cable_to?: string | null; cable_spec?: string | null
+    cable_conductors?: number | null; cable_voltage?: string | null; cable_length_m?: number | null
     disciplines: { code: string; name: string; color: string }
   } | null
   project_phases: { code: string; name: string; color: string } | null

@@ -213,7 +213,8 @@
       "requirements": "Requisitos ITR",
       "untyped": "Sin tipo",
       "ai": "Ajustes con IA",
-      "parents": "Equipo de cada tag"
+      "parents": "Equipo de cada tag",
+      "cables": "Cables"
     },
     "entity": {
       "tag": "Tag",
@@ -1662,7 +1663,13 @@
       "frozen": "como estaban al firmar ({date})",
       "changedBadge": "{n, plural, =1 {1 cambió después} other {# cambiaron después}}",
       "changedNow": "Hoy en el tag: {value}",
-      "frozenHint": "Datos del tag con los que se firmó este ITR. Si el tag cambió después, se indica el valor actual; lo firmado no se modifica."
+      "frozenHint": "Datos del tag con los que se firmó este ITR. Si el tag cambió después, se indica el valor actual; lo firmado no se modifica.",
+      "cableFrom": "Desde",
+      "cableTo": "Hasta",
+      "cableSpec": "Tipo de cable",
+      "cableConductors": "Conductores (con tierra)",
+      "cableVoltage": "Tensión o señal",
+      "cableLength": "Longitud de diseño"
     },
     "assign": {
       "title": "Asignaciones de firma",
@@ -1931,6 +1938,14 @@
       "scan": "Escanee con CommUp para abrir el tag (ITR, punch y estado actual).",
       "system": "Sistema",
       "printed": "CommUp · etiquetas de tags · impreso {date}"
+    },
+    "kind": {
+      "label": "Clase de tag",
+      "equipment": "Equipos e instrumentos",
+      "cable": "Cables",
+      "line": "Líneas",
+      "all": "Todos",
+      "import": "Importar cables"
     }
   },
   "PidDocuments": {
@@ -9000,6 +9015,11 @@
       "tooDeep": "Máximo 4 niveles de equipo y componentes",
       "otherProject": "El equipo no pertenece a este proyecto",
       "notFound": "Tag no encontrado"
+    },
+    "importCables": {
+      "invalid": "Los datos del cable no son válidos.",
+      "noDiscipline": "Falta la disciplina ELEC o INST en la organización.",
+      "noSubsystem": "No se pudo crear el subsistema general."
     }
   },
   "PdfReports": {
@@ -9235,7 +9255,8 @@
       "ce": "{n, plural, =0 {Sin matrices} one {# matriz} other {# matrices}}",
       "pid": "{n, plural, =0 {Sin P&ID} one {# P&ID} other {# P&ID}}",
       "noImporter": "Sin importador todavía",
-      "discipline": "{n, plural, =0 {Sin tags {code}} one {# tag {code}} other {# tags {code}}}"
+      "discipline": "{n, plural, =0 {Sin tags {code}} one {# tag {code}} other {# tags {code}}}",
+      "cables": "{n, plural, =0 {Sin cables} one {# cable} other {# cables}}"
     },
     "step": {
       "instruments": {
@@ -9258,6 +9279,10 @@
         "title": "Equipos eléctricos",
         "hint": "Lista de equipos eléctricos (disciplina ELEC). En «Valores para todo el archivo», Sistema «SISTEMA ELÉCTRICO»: cada sitio (Power Room, pórtico, casetas) queda como subsistema. La lista de cargas no se importa aquí."
       },
+      "cables": {
+        "title": "Cables",
+        "hint": "Listados de cables eléctricos, de instrumentos y de F&G. Después de los equipos: cada cable toma el sistema de su extremo de campo."
+      },
       "vendors": {
         "title": "Paquetes de vendor",
         "hint": "Lista de equipos tipo paquete: un paquete por ítem con su alcance y sus tags."
@@ -9271,8 +9296,8 @@
         "hint": "Documentos tipo P&ID con su PDF: visor, pines de tags y límites de sistema."
       },
       "pending": {
-        "title": "Cables, líneas y PSV",
-        "hint": "Listados de cables, líneas y válvulas de alivio: todavía no tienen importador."
+        "title": "Líneas y PSV",
+        "hint": "Listados de líneas y válvulas de alivio: todavía no tienen importador."
       }
     },
     "issues": {
@@ -9280,7 +9305,9 @@
       "general": "{n, plural, one {# tag está} other {# tags están}} en el sistema general (sin sistema en la lista ni P&ID conocido).",
       "untyped": "{n, plural, one {# tag no tiene} other {# tags no tienen}} tipo de equipo: sin tipo no tienen ITR requeridos.",
       "open": "Ver",
-      "parents": "{n, plural, one {# tag con «Servicio» está} other {# tags con «Servicio» están}} por revisar: falta decir a qué equipo pertenecen."
+      "parents": "{n, plural, one {# tag con «Servicio» está} other {# tags con «Servicio» están}} por revisar: falta decir a qué equipo pertenecen.",
+      "cablesGeneral": "{n, plural, one {# cable está} other {# cables están}} en el sistema general: sus equipos no están cargados o también están ahí.",
+      "cables": "{n, plural, one {# fila de cables no se cargó} other {# filas de cables no se cargaron}}: número repetido o en HOLD."
     }
   },
   "TagParents": {
@@ -9338,6 +9365,101 @@
       "done": "{n, plural, one {# tag guardado} other {# tags guardados}}.",
       "skipped": "{n, plural, one {# ya estaba decidido} other {# ya estaban decididos}} y no se tocó.",
       "failed": "No se guardaron:"
+    }
+  },
+  "TagCable": {
+    "title": "Datos del cable",
+    "edit": "Corregir",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "manual": "corregido a mano",
+    "editHint": "Lo que corrijas no lo cambia una importación posterior.",
+    "badNumber": "«{field}» debe ser un número válido.",
+    "source": "Documento: {doc}",
+    "connected": "Cables conectados · {n}",
+    "more": "{n, plural, one {y # más} other {y # más}}",
+    "class": {
+      "mv": "Media tensión",
+      "lv": "Baja tensión",
+      "instrument": "Instrumentación",
+      "fiber": "Fibra óptica",
+      "data": "Datos"
+    },
+    "field": {
+      "from_text": "Desde",
+      "to_text": "Hasta",
+      "spec": "Tipo de cable",
+      "conductors": "Conductores (con tierra)",
+      "voltage": "Tensión o señal",
+      "length_m": "Longitud (m)",
+      "conduit": "Conduit",
+      "route": "Ruta",
+      "notes": "Notas"
+    }
+  },
+  "CableImport": {
+    "title": "Importar cables",
+    "back": "Carga de ingeniería",
+    "intro": "Sube el listado de cables eléctricos, de instrumentos o de F&G. Cada cable queda como un tag con sus datos y toma el sistema de su equipo o instrumento. Carga antes los equipos: así cada cable encuentra sus extremos.",
+    "file": "Archivo Excel",
+    "doc": "Documento",
+    "docHint": "Número del listado, sin la revisión. Al subir una revisión nueva, usa el mismo.",
+    "notExcel": "No se pudo leer el archivo. Tiene que ser un Excel (.xlsx o .xls).",
+    "noCables": "No se encontró un listado de cables: hacen falta las columnas «Tag del cable», «Desde» y «Hasta».",
+    "found": "{n, plural, one {# cable para cargar} other {# cables para cargar}}",
+    "sheets": "hojas: {list}",
+    "willHold": "{n, plural, one {# número no se carga: está repetido con datos distintos o dice HOLD. Queda} other {# números no se cargan: están repetidos con datos distintos o dicen HOLD. Quedan}} en «Por resolver», con un Excel para el TQ.",
+    "identical": "{n, plural, one {# fila repetida idéntica: cuenta} other {# filas repetidas idénticas: cuentan}} una sola vez.",
+    "preview": "Revisar antes de cargar",
+    "checking": "Revisando…",
+    "import": "{n, plural, =0 {Actualizar solo «Por resolver»} one {Cargar # cable} other {Cargar # cables}}",
+    "importing": "Cargando…",
+    "failed": "No se pudo guardar. Recarga la página y vuelve a intentar.",
+    "previewResult": "{created} nuevos · {updated} con cambios · {unchanged} iguales. Todavía no se ha guardado nada.",
+    "done": "Listo: {created} creados · {updated} actualizados · {unchanged} sin cambios.",
+    "ends": "{n, plural, one {# extremo enlazado} other {# extremos enlazados}} con un equipo o instrumento cargado.",
+    "placed": "{n, plural, one {# cable toma} other {# cables toman}} el sistema de su equipo.",
+    "inGeneral": "{n, plural, one {# cable queda} other {# cables quedan}} en el sistema general: ninguno de sus extremos está cargado. Al cargar el equipo, vuelve a subir la lista y se {n, plural, one {ubica} other {ubican}}.",
+    "newTypes": "Se agregan al catálogo los tipos de cable que faltan.",
+    "conflicts": "{n, plural, one {# número ya existe} other {# números ya existen}} como otro tag o en otra lista: no se cargan y quedan en «Por resolver».",
+    "rowErrors": "{n, plural, one {# fila no se cargó} other {# filas no se cargaron}}: {reason}",
+    "toList": "Ver los cables",
+    "class": {
+      "mv": "Media tensión",
+      "lv": "Baja tensión",
+      "instrument": "Instrumentación",
+      "fiber": "Fibra óptica",
+      "data": "Datos"
+    },
+    "issues": {
+      "title": "Por resolver · {n, plural, one {# fila} other {# filas}}",
+      "hint": "Ingeniería tiene que decir el número correcto. Con la lista corregida, vuelve a importarla y salen de aquí.",
+      "excel": "Descargar Excel para el TQ",
+      "sheet": "Cables por resolver",
+      "more": "Se muestran las primeras {n}; el Excel las trae todas."
+    },
+    "reason": {
+      "repeated": "Número repetido con datos distintos",
+      "hold": "Número en HOLD",
+      "other_kind": "Ya existe un tag con ese número",
+      "otherDoc": "El mismo número está en {doc}"
+    },
+    "col": {
+      "number": "Cable",
+      "reason": "Motivo",
+      "from": "Desde",
+      "to": "Hasta",
+      "route": "Ruta",
+      "doc": "Documento",
+      "row": "Fila",
+      "sheet": "Hoja",
+      "description": "Descripción",
+      "spec": "Tipo de cable",
+      "voltage": "Tensión o señal",
+      "length": "Longitud (m)",
+      "notes": "Notas",
+      "answer": "Respuesta de ingeniería"
     }
   }
 }

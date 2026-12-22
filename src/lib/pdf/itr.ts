@@ -92,6 +92,8 @@ export type ItrPdfData = {
     tag_number: string; description: string
     manufacturer?: string | null; model?: string | null; serial_number?: string | null
     datasheet_number?: string | null; pid_drawing?: string | null
+    cable_from?: string | null; cable_to?: string | null; cable_spec?: string | null
+    cable_conductors?: number | null; cable_voltage?: string | null; cable_length_m?: number | null
     range_min?: number | null; range_max?: number | null; eng_unit?: string | null; revision?: string | null
   } | null
   projects: { code: string; name: string } | null
@@ -247,6 +249,12 @@ export async function renderItrPdf(itr: ItrPdfData): Promise<Uint8Array> {
       ? `${itr.tags.range_min} - ${itr.tags.range_max}${itr.tags.eng_unit ? ` ${itr.tags.eng_unit}` : ''}` : null],
     ['Hoja de datos / Datasheet', itr.tags?.datasheet_number ? `${itr.tags.datasheet_number}${itr.tags.revision ? ` rev. ${itr.tags.revision}` : ''}` : null],
     ['P&ID',                itr.tags?.pid_drawing],
+    ['Desde / From',        itr.tags?.cable_from],
+    ['Hasta / To',          itr.tags?.cable_to],
+    ['Tipo de cable / Cable type', itr.tags?.cable_spec],
+    ['Conductores / Conductors', itr.tags?.cable_conductors?.toString()],
+    ['Tensión / Voltage',   itr.tags?.cable_voltage],
+    ['Longitud / Length',   itr.tags?.cable_length_m ? `${itr.tags.cable_length_m} m` : null],
     ['Fecha / Date',        itr.scheduled_date],
     ['Plantilla / Template', itr.itr_templates ? `${itr.itr_templates.code} — ${tplTitleEs ?? itr.itr_templates.title}` : null],
     ...(tplTitleEs && tplTitleEs !== itr.itr_templates?.title ? [['Title (EN)', itr.itr_templates?.title] as [string, string | undefined]] : []),

@@ -16,7 +16,7 @@ BEGIN
   WITH st AS (
     SELECT t.id, t.tag_number, NULLIF(upper(btrim(regexp_replace(COALESCE(t.pid_drawing, ''), '\s+', ' ', 'g'))), '') AS ref
     FROM tags t JOIN subsystems ss ON ss.id = t.subsystem_id
-    WHERE ss.system_id = p_system_id AND t.project_id = v_project
+    WHERE ss.system_id = p_system_id AND t.project_id = v_project AND t.kind <> 'cable'
   ),
   cur AS (
     SELECT d.id, d.number, d.title, d.current_revision_id AS rev, r.rev AS rev_label, r.status AS rev_status

@@ -30,7 +30,7 @@ export default async function TagParentsPage({ params }: { params: Promise<{ id:
   const known: ParentCandidate[] = []
   const pages = await Promise.all(Array.from({ length: Math.ceil(keys.length / KEY_CHUNK) }, (_, i) =>
     // bounded: tag_key casi único por proyecto, 200 claves por consulta
-    supabase.from('tags').select('id, tag_number, description, subsystem_id').eq('project_id', id).in('tag_key', keys.slice(i * KEY_CHUNK, (i + 1) * KEY_CHUNK)).limit(1000)))
+    supabase.from('tags').select('id, tag_number, description, subsystem_id').eq('project_id', id).eq('kind', 'equipment').in('tag_key', keys.slice(i * KEY_CHUNK, (i + 1) * KEY_CHUNK)).limit(1000)))
   for (const p of pages) {
     if (p.error) throw new Error(p.error.message)
     known.push(...p.data)

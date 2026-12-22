@@ -1,13 +1,14 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/types/supabase.generated'
 import { normalizeSearch, rangeFor, LIST_PAGE_SIZE, type SortDir } from './params'
+import { TAG_KINDS, type TagKind, type TagKindFilter } from './tag-view'
 
 type Client = SupabaseClient<Database>
 
 export const TAG_SORT_KEYS = ['tag_number', 'description', 'status', 'created_at', 'subsystem_code'] as const
 export type TagSortKey = typeof TAG_SORT_KEYS[number]
 
-export type TagListFilters = { disc?: string; q?: string; subsystem?: string; status?: string }
+export type TagListFilters = { disc?: string; q?: string; subsystem?: string; status?: string; kind?: TagKindFilter }
 
 /** Fila plana de tag_list_v */
 export type TagListRow = {
@@ -51,6 +52,7 @@ type FilterQ = { eq: (c: string, v: string) => FilterQ; or: (f: string) => Filte
 function applyFilters<Q extends FilterQ>(query: Q, projectId: string, f: TagListFilters): Q {
   let q = query.eq('project_id', projectId) as Q
   if (f.subsystem) q = q.eq('subsystem_id', f.subsystem) as Q
+  if (f.kind && f.kind !== 'all') q = q.eq('kind', f.kind) as Q
   if (f.disc) q = q.eq('discipline_code', f.disc) as Q
   if (f.status && TAG_STATUSES.includes(f.status)) q = q.eq('status', f.status) as Q
   const search = normalizeSearch(f.q)
@@ -84,11 +86,23 @@ export async function fetchTagDisciplineCounts(
   supabase: Client,
   projectId: string,
   subsystemId?: string,
+  kind: TagKindFilter = 'all',
 ): Promise<TagDisciplineCount[]> {
   const { data } = await supabase.rpc('tag_discipline_counts', {
     p_project_id: projectId,
     p_subsystem_id: (subsystemId ?? '').length > 0 ? subsystemId : undefined,
+    p_kind: kind === 'all' ? undefined : kind,
   })
   return ((data ?? []) as Array<{ discipline_code: string; discipline_name: string; discipline_color: string; n: number }>)
     .map(r => ({ code: r.discipline_code, name: r.discipline_name, color: r.discipline_color, n: Number(r.n) }))
+}
+
+/** Cuántos tags de cada clase cumplen los demás filtros (así una búsqueda dice si el resultado está en otra clase). */
+export async function fetchTagKindCounts(supabase: Client, projectId: string, filters: TagListFilters): Promise<Record<TagKind, number>> {
+  const counts = await Promise.all(TAG_KINDS.map(async kind => {
+    const { count, error } = await applyFilters(supabase.from('tag_list_v').select('id', { count: 'exact', head: true }), projectId, { ...filters, disc: undefined, kind })
+    if (error) throw new Error(error.message)
+    return [kind, count ?? 0] as const
+  }))
+  return Object.fromEntries(counts) as Record<TagKind, number>
 }

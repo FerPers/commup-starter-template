@@ -25,23 +25,29 @@ export default async function EngineeringLoadPage({ params }: { params: Promise<
   // bounded: disciplinas de la org (decenas)
   const { data: disciplines } = await supabase.from('disciplines').select('id, code').eq('org_id', ctx.orgId).limit(200)
 
-  const tagCount = () => supabase.from('tags').select('id', { count: 'exact', head: true }).eq('project_id', id)
+  // Los cables también son tags, pero tienen su propio paso: aquí se cuentan solo equipos e instrumentos.
+  const allTags = () => supabase.from('tags').select('id', { count: 'exact', head: true }).eq('project_id', id)
+  const tagCount = () => allTags().eq('kind', 'equipment')
   const byDiscipline = await Promise.all((disciplines ?? []).map(async d => {
     const { count } = await tagCount().eq('discipline_id', d.id)
     return [d.code.toUpperCase(), count ?? 0] as const
   }))
   const disc = new Map(byDiscipline)
-  const [total, safety, untyped, general, signals, vendors, matrices, pids, parents] = await Promise.all([
-    tagCount(),
+  const [total, safety, untyped, general, signals, vendors, matrices, pids, parents, cables, cablesGeneral, cableIssues] = await Promise.all([
+    allTags(),
     tagCount().eq('criticality', 'safety'),
     tagCount().is('equipment_type_id', null),
     supabase.from('tags').select('id, subsystems!inner(systems!inner(code))', { count: 'exact', head: true })
-      .eq('project_id', id).eq('subsystems.systems.code', 'GEN-SYS'),
+      .eq('project_id', id).eq('kind', 'equipment').eq('subsystems.systems.code', 'GEN-SYS'),
     supabase.from('signals').select('id, tags!inner(project_id)', { count: 'exact', head: true }).eq('tags.project_id', id),
     supabase.from('vendor_packages').select('id', { count: 'exact', head: true }).eq('project_id', id),
     supabase.from('ce_matrices').select('id', { count: 'exact', head: true }).eq('project_id', id),
     supabase.from('documents').select('id', { count: 'exact', head: true }).eq('project_id', id).eq('doc_type', 'pid'),
     tagCount().is('parent_source', null).not('service', 'is', null),
+    allTags().eq('kind', 'cable'),
+    supabase.from('tags').select('id, subsystems!inner(systems!inner(code))', { count: 'exact', head: true })
+      .eq('project_id', id).eq('kind', 'cable').eq('subsystems.systems.code', 'GEN-SYS'),
+    supabase.from('engineering_import_issues').select('id', { count: 'exact', head: true }).eq('project_id', id).eq('kind', 'cable'),
   ]).then(rs => rs.map(r => r.count ?? 0))
 
   const p = `/projects/${id}`
@@ -53,6 +59,7 @@ export default async function EngineeringLoadPage({ params }: { params: Promise<
     // Un paso por disciplina: el enlace fija la disciplina en el importador (con ?discipline= no hay selector).
     { key: 'mechanical', href: `${p}/import?discipline=MECH`, status: t('status.discipline', { n: n('MECH'), code: 'MECH' }), done: n('MECH') > 0 },
     { key: 'electrical', href: `${p}/import?discipline=ELEC`, status: t('status.discipline', { n: n('ELEC'), code: 'ELEC' }), done: n('ELEC') > 0 },
+    { key: 'cables', href: `${p}/engineering/cables`, status: t('status.cables', { n: cables }), done: cables > 0 },
     { key: 'vendors', href: `${p}/vendors/import`, status: t('status.vendors', { n: vendors }), done: vendors > 0 },
     { key: 'ce', href: `${p}/ce-matrices/import`, status: t('status.ce', { n: matrices }), done: matrices > 0 },
     { key: 'pid', href: `${p}/documents?type=pid`, status: t('status.pid', { n: pids }), done: pids > 0 },
@@ -62,6 +69,8 @@ export default async function EngineeringLoadPage({ params }: { params: Promise<
     general > 0 && { text: t('issues.general', { n: general }), href: `${p}/tags?view=tree` },
     untyped > 0 && { text: t('issues.untyped', { n: untyped }), href: `${p}/itrs/requirements/untyped` },
     parents > 0 && { text: t('issues.parents', { n: parents }), href: `${p}/tags/parents` },
+    cablesGeneral > 0 && { text: t('issues.cablesGeneral', { n: cablesGeneral }), href: `${p}/tags?kind=cable` },
+    cableIssues > 0 && { text: t('issues.cables', { n: cableIssues }), href: `${p}/engineering/cables` },
   ].filter((x): x is { text: string; href: string } => !!x)
 
   const card: React.CSSProperties = { background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: 12 }

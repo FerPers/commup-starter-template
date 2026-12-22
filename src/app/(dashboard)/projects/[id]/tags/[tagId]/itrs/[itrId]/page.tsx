@@ -2,6 +2,7 @@ import { getActiveMembership } from '@/lib/supabase/membership'
 import RememberRecent from '@/components/layout/RememberRecent'
 import ResponseConflicts from './ResponseConflicts'
 import { getProjectToday } from '@/lib/time/project-zones'
+import { withCableData } from '@/lib/itr/tag-snapshot'
 import { itemDescription } from '@/lib/itr/item-text'
 import { getLocale } from 'next-intl/server'
 import { redirect, notFound } from 'next/navigation'
@@ -56,7 +57,7 @@ export default async function ItrExecutionPage({
             )
           )
         ),
-        tags(id, tag_number, description, manufacturer, model, serial_number, datasheet_number, pid_drawing, range_min, range_max, eng_unit, revision, junction_box, disciplines(code, name, color)),
+        tags(id, tag_number, description, manufacturer, model, serial_number, datasheet_number, pid_drawing, range_min, range_max, eng_unit, revision, junction_box, tag_cables!tag_cables_tag_id_fkey(from_text, to_text, spec, conductors, voltage, length_m), disciplines(code, name, color)),
         project_phases(code, name, color),
         itr_assignments(id, user_id, role, profiles(full_name)),
         itr_responses(id, item_id, value_text, value_numeric, value_bool, value_option, remarks, is_passed, responded_at),
@@ -119,7 +120,7 @@ export default async function ItrExecutionPage({
         <SuggestionsBar suggestions={(suggestions ?? []) as ItrSuggestion[]} />
       </div>
       <ItrExecution
-        itr={itr}
+        itr={{ ...itr, tags: withCableData(itr.tags) }}
         projectId={projectId}
         tagId={tagId}
         currentUserId={ctx.userId}

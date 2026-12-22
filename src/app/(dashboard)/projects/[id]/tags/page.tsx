@@ -9,15 +9,15 @@ import TagModeSwitch from './TagModeSwitch'
 import PartialNote from '@/components/ui/PartialNote'
 import { fetchAllRowsFlagged } from '@/lib/list/fetch-all'
 import { fetchSubsystemRollup } from '@/lib/list/kpi-query'
-import { parseTagView } from '@/lib/list/tag-view'
+import { parseTagKind, parseTagView } from '@/lib/list/tag-view'
 import { loadPidDrawings } from '@/lib/documents/pid'
 import { normalizePidRef } from '@/lib/excel/normalize'
 import type { ExplorerArea } from '@/types/database'
-import { fetchTagPage, fetchTagDisciplineCounts, TAG_SORT_KEYS } from '@/lib/list/tag-query'
+import { fetchTagPage, fetchTagDisciplineCounts, fetchTagKindCounts, TAG_SORT_KEYS } from '@/lib/list/tag-query'
 import { LIST_PAGE_SIZE, parseDir, parsePage, parseSort } from '@/lib/list/params'
 import { ROLE_TIERS } from '@/lib/constants/roles'
 
-type Search = { page?: string; sort?: string; dir?: string; disc?: string; q?: string; subsystem?: string; status?: string; view?: string; system?: string; tag?: string }
+type Search = { page?: string; sort?: string; dir?: string; disc?: string; q?: string; subsystem?: string; status?: string; view?: string; system?: string; tag?: string; kind?: string }
 
 export default async function TagsPage({
   params,
@@ -37,6 +37,7 @@ export default async function TagsPage({
   const canEdit = ROLE_TIERS.privileged.includes(ctx.role)
   // N2c («Maquetas N2»): «Tags y equipos» con modos Lista · Árbol (antes Explorador) · Tarjetas (antes Digital Twin).
   const view = parseTagView(sp.view)
+  const kind = parseTagKind(sp.kind)
   const t = await getTranslations('TagsHub')
 
   if (view !== 'list') {
@@ -83,6 +84,7 @@ export default async function TagsPage({
     try {
       const res = await fetchAllRowsFlagged(() => {
         let q = supabase.from('tag_360').select('*').eq('project_id', id).eq('org_id', ctx.orgId)
+        if (kind !== 'all') q = q.eq('kind', kind)
         if (sp.subsystem) q = q.eq('subsystem_id', sp.subsystem)
         else if (sp.system) q = q.eq('system_id', sp.system)
         return q.order('tag_number')
@@ -107,12 +109,13 @@ export default async function TagsPage({
   const sort = parseSort(sp.sort, TAG_SORT_KEYS, 'tag_number')
   const dir = parseDir(sp.dir, 'asc')
   const subsystem = (sp.subsystem ?? '').length > 0 ? sp.subsystem : undefined
-  const filters = { disc: sp.disc, q: sp.q, subsystem, status: sp.status }
+  const filters = { disc: sp.disc, q: sp.q, subsystem, status: sp.status, kind }
 
-  const [{ data: project }, pageRes, disciplineCounts, subsystemRow] = await Promise.all([
+  const [{ data: project }, pageRes, disciplineCounts, kindCounts, subsystemRow] = await Promise.all([
     supabase.from('projects').select('id, name').eq('id', id).eq('org_id', ctx.orgId).single(),
     fetchTagPage(supabase, id, { filters, page, sort, dir }),
-    fetchTagDisciplineCounts(supabase, id, subsystem),
+    fetchTagDisciplineCounts(supabase, id, subsystem, kind),
+    fetchTagKindCounts(supabase, id, filters),
     subsystem
       ? supabase.from('subsystems').select('id, name').eq('id', subsystem).eq('project_id', id).maybeSingle()
       : Promise.resolve({ data: null }),
@@ -168,7 +171,7 @@ export default async function TagsPage({
       <TagsHeader projectId={id} title={tNav('tags')} subtitle={tagCount === 0 ? t('subtitle.empty') : t('subtitle.list', { count: tagCount })} canEdit={false} importLabel={t('import')} />
       <TagModeSwitch view="list" />
 
-      {tagCount === 0 && !sp.q && !sp.disc && !sp.status ? (
+      {tagCount === 0 && !sp.q && !sp.disc && !sp.status && Object.values(kindCounts).every(n => n === 0) ? (
         <div style={{
           background: 'var(--card-bg)', borderRadius: '14px', border: '1px solid var(--border)',
           padding: '64px', textAlign: 'center',
@@ -201,6 +204,8 @@ export default async function TagsPage({
           page={page}
           pageSize={LIST_PAGE_SIZE}
           disciplineCounts={disciplineCounts}
+          kind={kind}
+          kindCounts={kindCounts}
           filters={{ disc: sp.disc ?? '', q: sp.q ?? '', subsystem: sp.subsystem ?? '' }}
           subsystemName={subsystemRow?.data?.name ?? null}
           canEdit={canEdit}

@@ -10,6 +10,7 @@ import { Pagination } from '@/components/ui'
 import { useUrlFilters } from '@/lib/list/useUrlFilters'
 import { alpha, ink } from '@/lib/theme'
 import type { TagDisciplineCount } from '@/lib/list/tag-query'
+import { TAG_KINDS, type TagKind, type TagKindFilter } from '@/lib/list/tag-view'
 
 type Discipline = { id: string; code: string; name: string; color: string }
 type Area       = { id: string; code: string; name: string }
@@ -48,6 +49,8 @@ export default function TagsView({
   page,
   pageSize,
   disciplineCounts,
+  kind,
+  kindCounts,
   filters,
   subsystemName,
   canEdit,
@@ -59,6 +62,8 @@ export default function TagsView({
   page: number
   pageSize: number
   disciplineCounts: TagDisciplineCount[]
+  kind: TagKindFilter
+  kindCounts: Record<TagKind, number>
   filters: { disc: string; q: string; subsystem: string }
   subsystemName: string | null
   canEdit: boolean
@@ -132,6 +137,22 @@ export default function TagsView({
 
   return (
     <div>
+      {/* Clase de tag: solo si el proyecto tiene cables o líneas (con lo que cumple los demás filtros). */}
+      {(kind !== 'equipment' || kindCounts.cable + kindCounts.line > 0) && (
+        <div role="group" aria-label={t('kind.label')} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
+          {([...TAG_KINDS.filter(k => k === kind || k === 'equipment' || kindCounts[k] > 0), 'all'] as TagKindFilter[]).map(k => (
+            <button key={k} type="button" aria-pressed={k === kind} onClick={() => url.set({ kind: k === 'equipment' ? null : k, disc: null })}
+              style={{
+                minHeight: 36, padding: '0 14px', borderRadius: 999, fontSize: 13, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer',
+                background: k === kind ? 'var(--primary-50)' : 'var(--card-bg)', color: k === kind ? 'var(--primary-700)' : 'var(--text-secondary)',
+                border: `1px solid ${k === kind ? 'var(--primary-200)' : 'var(--border)'}`,
+              }}>
+              {t(`kind.${k}`)} · {k === 'all' ? kindCounts.equipment + kindCounts.cable + kindCounts.line : kindCounts[k]}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Discipline filter tabs + import button */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -157,7 +178,8 @@ export default function TagsView({
         {canEdit && (
           <Link
             href={
-              activeDiscipline === 'ALL'
+              kind === 'cable' ? `/projects/${projectId}/engineering/cables`
+                : activeDiscipline === 'ALL'
                 ? `/projects/${projectId}/import`
                 : `/projects/${projectId}/import?discipline=${activeDiscipline}`
             }
@@ -169,7 +191,7 @@ export default function TagsView({
               border: `1px solid ${activeDisc ? alpha(activeDisc.color, 25) : 'var(--primary-200)'}`,
             }}
           >
-            {activeDiscipline !== 'ALL' ? t('list.importDisc', { disc: activeDiscipline }) : t('list.importTags')}
+            {kind === 'cable' ? t('kind.import') : activeDiscipline !== 'ALL' ? t('list.importDisc', { disc: activeDiscipline }) : t('list.importTags')}
           </Link>
         )}
       </div>
@@ -270,7 +292,7 @@ export default function TagsView({
                 <Th>{t('list.colDescription')}</Th>
                 <Th>{t('list.colHierarchy')}</Th>
                 {showPid && <Th>{t('list.colPid')}</Th>}
-                <Th>{t('list.colMaker')}</Th>
+                {kind !== 'cable' && <Th>{t('list.colMaker')}</Th>}
                 <Th>{t('list.colStatus')}</Th>
               </tr>
             </thead>

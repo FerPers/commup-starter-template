@@ -460,6 +460,12 @@ export default function ItrExecution({
             [t('tagData.datasheet'), tag.datasheet_number ? `${tag.datasheet_number}${tag.revision ? ` rev. ${tag.revision}` : ''}` : null, ['datasheet_number', 'revision']],
             [t('tagData.pid'), tag.pid_drawing, ['pid_drawing']],
             [t('tagData.junctionBox'), tag.junction_box, ['junction_box']],
+            [t('tagData.cableFrom'), tag.cable_from, ['cable_from']],
+            [t('tagData.cableTo'), tag.cable_to, ['cable_to']],
+            [t('tagData.cableSpec'), tag.cable_spec, ['cable_spec']],
+            [t('tagData.cableConductors'), tag.cable_conductors?.toString(), ['cable_conductors']],
+            [t('tagData.cableVoltage'), tag.cable_voltage, ['cable_voltage']],
+            [t('tagData.cableLength'), tag.cable_length_m ? `${tag.cable_length_m} m` : null, ['cable_length_m']],
           ]
           // Un campo vacío al firmar y lleno después también se ve (como «—» con el valor de hoy).
           const present = rows
@@ -468,7 +474,7 @@ export default function ItrExecution({
           if (present.length === 0) return null
           const changedCount = Object.keys(tagView.changed).length
           return (
-            <details style={{ marginTop: '10px', fontSize: '12px' }}>
+            <details open={!!(tag.cable_from ?? tag.cable_to) || undefined} style={{ marginTop: '10px', fontSize: '12px' }}>
               <summary style={{ cursor: 'pointer', color: 'var(--text-body)', fontWeight: 600 }}>
                 {t('tagData.title', { count: present.length })}
                 {tagView.frozen && itr.tag_snapshot_at && <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}> · {t('tagData.frozen', { date: formatInZone(itr.tag_snapshot_at, timezone, locale) })}</span>}

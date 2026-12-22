@@ -2086,6 +2086,50 @@ export type Database = {
           },
         ]
       }
+      engineering_import_issues: {
+        Row: {
+          created_at: string
+          detail: Json
+          id: string
+          kind: string
+          number: string
+          project_id: string
+          reason: string
+          row_no: number | null
+          source_doc: string
+        }
+        Insert: {
+          created_at?: string
+          detail?: Json
+          id?: string
+          kind: string
+          number: string
+          project_id: string
+          reason: string
+          row_no?: number | null
+          source_doc: string
+        }
+        Update: {
+          created_at?: string
+          detail?: Json
+          id?: string
+          kind?: string
+          number?: string
+          project_id?: string
+          reason?: string
+          row_no?: number | null
+          source_doc?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "engineering_import_issues_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       equipment_type_templates: {
         Row: {
           confidence: number | null
@@ -10511,6 +10555,143 @@ export type Database = {
           },
         ]
       }
+      tag_cables: {
+        Row: {
+          cable_class: string
+          conductors: number | null
+          conduit: string | null
+          from_tag_id: string | null
+          from_text: string | null
+          length_m: number | null
+          manual_fields: string[]
+          notes: string | null
+          project_id: string
+          route: string | null
+          signal_type: string | null
+          source_description: string | null
+          source_doc: string | null
+          spec: string | null
+          tag_id: string
+          to_tag_id: string | null
+          to_text: string | null
+          updated_at: string
+          voltage: string | null
+        }
+        Insert: {
+          cable_class: string
+          conductors?: number | null
+          conduit?: string | null
+          from_tag_id?: string | null
+          from_text?: string | null
+          length_m?: number | null
+          manual_fields?: string[]
+          notes?: string | null
+          project_id: string
+          route?: string | null
+          signal_type?: string | null
+          source_description?: string | null
+          source_doc?: string | null
+          spec?: string | null
+          tag_id: string
+          to_tag_id?: string | null
+          to_text?: string | null
+          updated_at?: string
+          voltage?: string | null
+        }
+        Update: {
+          cable_class?: string
+          conductors?: number | null
+          conduit?: string | null
+          from_tag_id?: string | null
+          from_text?: string | null
+          length_m?: number | null
+          manual_fields?: string[]
+          notes?: string | null
+          project_id?: string
+          route?: string | null
+          signal_type?: string | null
+          source_description?: string | null
+          source_doc?: string | null
+          spec?: string | null
+          tag_id?: string
+          to_tag_id?: string | null
+          to_text?: string | null
+          updated_at?: string
+          voltage?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tag_cables_from_tag_id_fkey"
+            columns: ["from_tag_id"]
+            isOneToOne: false
+            referencedRelation: "tag_360"
+            referencedColumns: ["tag_id"]
+          },
+          {
+            foreignKeyName: "tag_cables_from_tag_id_fkey"
+            columns: ["from_tag_id"]
+            isOneToOne: false
+            referencedRelation: "tag_list_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tag_cables_from_tag_id_fkey"
+            columns: ["from_tag_id"]
+            isOneToOne: false
+            referencedRelation: "tags"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tag_cables_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tag_cables_tag_id_fkey"
+            columns: ["tag_id"]
+            isOneToOne: true
+            referencedRelation: "tag_360"
+            referencedColumns: ["tag_id"]
+          },
+          {
+            foreignKeyName: "tag_cables_tag_id_fkey"
+            columns: ["tag_id"]
+            isOneToOne: true
+            referencedRelation: "tag_list_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tag_cables_tag_id_fkey"
+            columns: ["tag_id"]
+            isOneToOne: true
+            referencedRelation: "tags"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tag_cables_to_tag_id_fkey"
+            columns: ["to_tag_id"]
+            isOneToOne: false
+            referencedRelation: "tag_360"
+            referencedColumns: ["tag_id"]
+          },
+          {
+            foreignKeyName: "tag_cables_to_tag_id_fkey"
+            columns: ["to_tag_id"]
+            isOneToOne: false
+            referencedRelation: "tag_list_v"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tag_cables_to_tag_id_fkey"
+            columns: ["to_tag_id"]
+            isOneToOne: false
+            referencedRelation: "tags"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tag_itr_ai_proposals: {
         Row: {
           action: string
@@ -10964,6 +11145,7 @@ export type Database = {
           id: string
           io_address: string | null
           junction_box: string | null
+          kind: string
           manufacturer: string | null
           model: string | null
           mounting_typical: string | null
@@ -11001,6 +11183,7 @@ export type Database = {
           id?: string
           io_address?: string | null
           junction_box?: string | null
+          kind?: string
           manufacturer?: string | null
           model?: string | null
           mounting_typical?: string | null
@@ -11038,6 +11221,7 @@ export type Database = {
           id?: string
           io_address?: string | null
           junction_box?: string | null
+          kind?: string
           manufacturer?: string | null
           model?: string | null
           mounting_typical?: string | null
@@ -13123,6 +13307,7 @@ export type Database = {
           itr_pct: number | null
           itr_semaforo: string | null
           itr_total: number | null
+          kind: string | null
           last_cert_date: string | null
           manufacturer: string | null
           model: string | null
@@ -13183,6 +13368,7 @@ export type Database = {
           equipment_type_id: string | null
           equipment_type_name: string | null
           id: string | null
+          kind: string | null
           manufacturer: string | null
           model: string | null
           org_id: string | null
@@ -15168,7 +15354,7 @@ export type Database = {
       }
       tag_desc_norm: { Args: { p: string }; Returns: string }
       tag_discipline_counts: {
-        Args: { p_project_id: string; p_subsystem_id?: string }
+        Args: { p_kind?: string; p_project_id: string; p_subsystem_id?: string }
         Returns: {
           discipline_code: string
           discipline_color: string
@@ -15473,6 +15659,10 @@ export type Database = {
       }
       update_shift_handover: {
         Args: { p_handover_id: string; p_pending: string; p_safety: string }
+        Returns: undefined
+      }
+      update_tag_cable: {
+        Args: { p_changes: Json; p_tag_id: string }
         Returns: undefined
       }
       update_tq: {

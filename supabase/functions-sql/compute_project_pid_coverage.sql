@@ -22,7 +22,7 @@ BEGIN
   t AS (
     SELECT t.id, ss.system_id, upper(btrim(regexp_replace(t.pid_drawing, '\s+', ' ', 'g'))) AS ref
     FROM tags t JOIN subsystems ss ON ss.id = t.subsystem_id
-    WHERE t.project_id = p_project_id
+    WHERE t.project_id = p_project_id AND t.kind <> 'cable'
   )
   SELECT s.id,
          COUNT(t.id)::int,

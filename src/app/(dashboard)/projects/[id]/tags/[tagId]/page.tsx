@@ -8,6 +8,7 @@ import TagDetail from './TagDetail'
 import TagRequirementsPanel, { type TagReq } from './TagRequirementsPanel'
 import TagTypeControl from './TagTypeControl'
 import { TagComponents, TagParentLine } from './TagFamily'
+import { TagCableCard, TagCables } from './TagCableCard'
 import { splitFamily } from '@/lib/tags/parents'
 import type { ReqState, ReqOrigin } from '@/lib/itr/requirements'
 import { loadPidDrawings } from '@/lib/documents/pid'
@@ -60,7 +61,7 @@ export default async function TagDetailPage({
         range_min, range_max, eng_unit,
         sp_h, sp_hh, sp_l, sp_ll,
         signal_type, sil_level, criticality, io_address, junction_box, datasheet_number, revision,
-        fluid_type, mounting_typical, service, parent_source,
+        fluid_type, mounting_typical, service, parent_source, kind,
         equipment_type_id, equipment_types(id, code, name),
         disciplines(id, code, name, color),
         subsystems(
@@ -241,6 +242,18 @@ export default async function TagDetailPage({
     .filter(p => p.status === 'proposed').map(p => ({ code: p.template_code, action: p.action as 'add' | 'exclude' }))
   const scopeTemplates = [...new Map((scopeTpls ?? []).map(x => [x.code, { code: x.code, title: x.title_es?.trim() ? x.title_es : x.title }])).values()]
 
+  // Cable: sus datos. Equipo o instrumento: los cables que llegan o salen de él.
+  const [cableRes, connectedRes] = await Promise.all([
+    tag.kind === 'cable' ? supabase.from('tag_cables').select('*').eq('tag_id', tagId).maybeSingle() : Promise.resolve({ data: null }),
+    tag.kind === 'equipment'
+      ? supabase.from('tag_cables').select('tag_id, from_text, to_text, from_tag_id, tags!tag_cables_tag_id_fkey(tag_number)', { count: 'exact' })
+          .eq('project_id', projectId).or(`from_tag_id.eq.${tag.id},to_tag_id.eq.${tag.id}`).limit(60)
+      : Promise.resolve({ data: [], count: 0 }),
+  ])
+  const connected = (connectedRes.data ?? [])
+    .map(c => ({ tag_id: c.tag_id, tag_number: c.tags.tag_number, other: c.from_tag_id === tag.id ? c.to_text : c.from_text }))
+    .sort((a, b) => a.tag_number.localeCompare(b.tag_number, undefined, { numeric: true }))
+
   // S14 (I-25): con representantes del cliente designados, la firma Cliente del ITR va solo a ellos.
   const { data: clientReps } = await supabase.from('project_capacities').select('user_id')
     .eq('project_id', projectId).eq('capacity', 'client_rep').is('revoked_at', null).limit(200)
@@ -271,8 +284,14 @@ export default async function TagDetailPage({
       preservationProcedures={preservationProcedures ?? []}
       tagPhotos={tagPhotos}
       initialTab={initialTab}
-      parentSlot={<TagParentLine projectId={projectId} tagId={tag.id} ancestors={family.ancestors} decidedNone={tag.parent_source === 'none'} canEdit={canMove} />}
-      componentsSlot={<TagComponents projectId={projectId} tagId={tag.id} components={family.components} totals={family.totals} canEdit={canMove} />}
+      parentSlot={tag.kind === 'equipment' && <TagParentLine projectId={projectId} tagId={tag.id} ancestors={family.ancestors} decidedNone={tag.parent_source === 'none'} canEdit={canMove} />}
+      componentsSlot={
+        <>
+        {cableRes.data && <TagCableCard projectId={projectId} cable={cableRes.data} canEdit={canEdit} />}
+        <TagCables projectId={projectId} cables={connected} total={connectedRes.count ?? connected.length} />
+        {tag.kind === 'equipment' && <TagComponents projectId={projectId} tagId={tag.id} components={family.components} totals={family.totals} canEdit={canMove} />}
+        </>
+      }
       requirementsSlot={
         <>
         <TagTypeControl

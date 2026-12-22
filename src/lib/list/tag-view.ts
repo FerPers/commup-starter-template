@@ -11,7 +11,20 @@ export function parseTagView(v: string | string[] | undefined | null): TagView {
   return s && (TAG_VIEWS as readonly string[]).includes(s) ? (s as TagView) : 'list'
 }
 
-const SHARED = ['q', 'subsystem', 'system'] as const
+/**
+ * Clase de tag: equipo o instrumento, cable, línea. La lista y las tarjetas abren en «Equipos e instrumentos» para que
+ * los cables no la tapen (decisión de Luis, 2026-12-22); `?kind=all` muestra todo.
+ */
+export const TAG_KINDS = ['equipment', 'cable', 'line'] as const
+export type TagKind = (typeof TAG_KINDS)[number]
+export type TagKindFilter = TagKind | 'all'
+
+export function parseTagKind(v: string | string[] | undefined | null): TagKindFilter {
+  const s = Array.isArray(v) ? v[0] : v
+  return s === 'all' || (TAG_KINDS as readonly string[]).includes(s ?? '') ? (s as TagKindFilter) : 'equipment'
+}
+
+const SHARED = ['q', 'subsystem', 'system', 'kind'] as const
 
 /** Query string del modo `view` conservando los filtros compartidos de `current`. */
 export function tagViewQuery(current: URLSearchParams, view: TagView): string {

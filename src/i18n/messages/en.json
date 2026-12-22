@@ -213,7 +213,8 @@
       "requirements": "ITR requirements",
       "untyped": "Without type",
       "ai": "AI adjustments",
-      "parents": "Parent equipment"
+      "parents": "Parent equipment",
+      "cables": "Cables"
     },
     "entity": {
       "tag": "Tag",
@@ -1662,7 +1663,13 @@
       "frozen": "as they were when signed ({date})",
       "changedBadge": "{n, plural, =1 {1 changed afterwards} other {# changed afterwards}}",
       "changedNow": "Now in the tag: {value}",
-      "frozenHint": "Tag data this ITR was signed with. If the tag changed afterwards, the current value is shown; what was signed does not change."
+      "frozenHint": "Tag data this ITR was signed with. If the tag changed afterwards, the current value is shown; what was signed does not change.",
+      "cableFrom": "From",
+      "cableTo": "To",
+      "cableSpec": "Cable type",
+      "cableConductors": "Conductors (with ground)",
+      "cableVoltage": "Voltage or signal",
+      "cableLength": "Design length"
     },
     "assign": {
       "title": "Signing assignments",
@@ -1931,6 +1938,14 @@
       "scan": "Scan with CommUp to open the tag (ITRs, punches and current status).",
       "system": "System",
       "printed": "CommUp · tag labels · printed {date}"
+    },
+    "kind": {
+      "label": "Tag class",
+      "equipment": "Equipment and instruments",
+      "cable": "Cables",
+      "line": "Lines",
+      "all": "All",
+      "import": "Import cables"
     }
   },
   "PidDocuments": {
@@ -9000,6 +9015,11 @@
       "tooDeep": "Equipment and components are limited to 4 levels",
       "otherProject": "The equipment does not belong to this project",
       "notFound": "Tag not found"
+    },
+    "importCables": {
+      "invalid": "The cable data is not valid.",
+      "noDiscipline": "The organization has no ELEC or INST discipline.",
+      "noSubsystem": "The general subsystem could not be created."
     }
   },
   "PdfReports": {
@@ -9235,7 +9255,8 @@
       "ce": "{n, plural, =0 {No matrices} one {# matrix} other {# matrices}}",
       "pid": "{n, plural, =0 {No P&IDs} one {# P&ID} other {# P&IDs}}",
       "noImporter": "No importer yet",
-      "discipline": "{n, plural, =0 {No {code} tags} one {# {code} tag} other {# {code} tags}}"
+      "discipline": "{n, plural, =0 {No {code} tags} one {# {code} tag} other {# {code} tags}}",
+      "cables": "{n, plural, =0 {No cables} one {# cable} other {# cables}}"
     },
     "step": {
       "instruments": {
@@ -9258,6 +9279,10 @@
         "title": "Electrical equipment",
         "hint": "Electrical equipment list (ELEC discipline). In «Values for the whole file», System «SISTEMA ELÉCTRICO»: each site (power room, gantry, shelters) becomes a subsystem. The load list is not imported here."
       },
+      "cables": {
+        "title": "Cables",
+        "hint": "Electrical, instrument and F&G cable lists. After the equipment: each cable takes the system of its field end."
+      },
       "vendors": {
         "title": "Vendor packages",
         "hint": "Package equipment list: one package per item with its scope and tags."
@@ -9271,8 +9296,8 @@
         "hint": "P&ID documents with their PDF: viewer, tag pins and system boundaries."
       },
       "pending": {
-        "title": "Cables, lines and PSVs",
-        "hint": "Cable, line and relief valve lists: no importer yet."
+        "title": "Lines and PSVs",
+        "hint": "Line and relief valve lists: no importer yet."
       }
     },
     "issues": {
@@ -9280,7 +9305,9 @@
       "general": "{n, plural, one {# tag is} other {# tags are}} in the general system (no system in the list nor a known P&ID).",
       "untyped": "{n, plural, one {# tag has} other {# tags have}} no equipment type: without a type they have no required ITRs.",
       "open": "View",
-      "parents": "{n, plural, one {# tag with a “Service” text needs} other {# tags with a “Service” text need}} a parent equipment review."
+      "parents": "{n, plural, one {# tag with a “Service” text needs} other {# tags with a “Service” text need}} a parent equipment review.",
+      "cablesGeneral": "{n, plural, one {# cable is} other {# cables are}} in the general system: their equipment is not loaded or is also there.",
+      "cables": "{n, plural, one {# cable row was not loaded} other {# cable rows were not loaded}}: repeated number or HOLD."
     }
   },
   "TagParents": {
@@ -9338,6 +9365,101 @@
       "done": "{n, plural, one {# tag saved} other {# tags saved}}.",
       "skipped": "{n, plural, one {# was} other {# were}} already decided and left untouched.",
       "failed": "Not saved:"
+    }
+  },
+  "TagCable": {
+    "title": "Cable data",
+    "edit": "Correct",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "manual": "corrected by hand",
+    "editHint": "What you correct is not changed by a later import.",
+    "badNumber": "“{field}” must be a valid number.",
+    "source": "Document: {doc}",
+    "connected": "Connected cables · {n}",
+    "more": "{n, plural, one {and # more} other {and # more}}",
+    "class": {
+      "mv": "Medium voltage",
+      "lv": "Low voltage",
+      "instrument": "Instrumentation",
+      "fiber": "Fibre optic",
+      "data": "Data"
+    },
+    "field": {
+      "from_text": "From",
+      "to_text": "To",
+      "spec": "Cable type",
+      "conductors": "Conductors (with ground)",
+      "voltage": "Voltage or signal",
+      "length_m": "Length (m)",
+      "conduit": "Conduit",
+      "route": "Route",
+      "notes": "Notes"
+    }
+  },
+  "CableImport": {
+    "title": "Import cables",
+    "back": "Engineering load",
+    "intro": "Upload the electrical, instrument or F&G cable list. Each cable becomes a tag with its data and takes the system of its equipment or instrument. Load the equipment first so each cable finds its ends.",
+    "file": "Excel file",
+    "doc": "Document",
+    "docHint": "List number, without the revision. Use the same one when you upload a new revision.",
+    "notExcel": "The file could not be read. It must be an Excel file (.xlsx or .xls).",
+    "noCables": "No cable list found: the “Tag del cable”, “Desde” and “Hasta” columns are required.",
+    "found": "{n, plural, one {# cable to load} other {# cables to load}}",
+    "sheets": "sheets: {list}",
+    "willHold": "{n, plural, one {# number is not loaded: it is repeated with different data or marked HOLD. It stays} other {# numbers are not loaded: they are repeated with different data or marked HOLD. They stay}} under “To resolve”, with an Excel for the TQ.",
+    "identical": "{n, plural, one {# identical repeated row counts} other {# identical repeated rows count}} once.",
+    "preview": "Check before loading",
+    "checking": "Checking…",
+    "import": "{n, plural, =0 {Update “To resolve” only} one {Load # cable} other {Load # cables}}",
+    "importing": "Loading…",
+    "failed": "It could not be saved. Reload the page and try again.",
+    "previewResult": "{created} new · {updated} with changes · {unchanged} the same. Nothing has been saved yet.",
+    "done": "Done: {created} created · {updated} updated · {unchanged} unchanged.",
+    "ends": "{n, plural, one {# end linked} other {# ends linked}} to loaded equipment or instruments.",
+    "placed": "{n, plural, one {# cable takes} other {# cables take}} the system of its equipment.",
+    "inGeneral": "{n, plural, one {# cable stays} other {# cables stay}} in the general system: none of its ends is loaded. Once the equipment is loaded, upload the list again to place {n, plural, one {it} other {them}}.",
+    "newTypes": "The missing cable types are added to the catalogue.",
+    "conflicts": "{n, plural, one {# number already exists} other {# numbers already exist}} as another tag or in another list: not loaded, kept under “To resolve”.",
+    "rowErrors": "{n, plural, one {# row was not loaded} other {# rows were not loaded}}: {reason}",
+    "toList": "See the cables",
+    "class": {
+      "mv": "Medium voltage",
+      "lv": "Low voltage",
+      "instrument": "Instrumentation",
+      "fiber": "Fibre optic",
+      "data": "Data"
+    },
+    "issues": {
+      "title": "To resolve · {n, plural, one {# row} other {# rows}}",
+      "hint": "Engineering has to give the right number. Import the corrected list again and they leave this table.",
+      "excel": "Download Excel for the TQ",
+      "sheet": "Cables to resolve",
+      "more": "The first {n} are shown; the Excel has them all."
+    },
+    "reason": {
+      "repeated": "Number repeated with different data",
+      "hold": "Number on HOLD",
+      "other_kind": "A tag with that number already exists",
+      "otherDoc": "The same number is in {doc}"
+    },
+    "col": {
+      "number": "Cable",
+      "reason": "Reason",
+      "from": "From",
+      "to": "To",
+      "route": "Route",
+      "doc": "Document",
+      "row": "Row",
+      "sheet": "Sheet",
+      "description": "Description",
+      "spec": "Cable type",
+      "voltage": "Voltage or signal",
+      "length": "Length (m)",
+      "notes": "Notes",
+      "answer": "Engineering's answer"
     }
   }
 }

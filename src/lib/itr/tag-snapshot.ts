@@ -6,6 +6,7 @@
 export const TAG_DATA_FIELDS = [
   'tag_number', 'description', 'manufacturer', 'model', 'serial_number', 'datasheet_number', 'revision',
   'pid_drawing', 'range_min', 'range_max', 'eng_unit', 'junction_box',
+  'cable_from', 'cable_to', 'cable_spec', 'cable_conductors', 'cable_voltage', 'cable_length_m',
 ] as const
 
 export type TagDataField = typeof TAG_DATA_FIELDS[number]
@@ -18,6 +19,14 @@ export type ResolvedTagData<T extends TagData> = {
   frozen: boolean
   /** Campos que el tag cambió después de la firma, con su valor de hoy. */
   changed: Partial<Record<TagDataField, string | number | null>>
+}
+
+type CableData = { from_text: string | null; to_text: string | null; spec: string | null; conductors: number | null; voltage: string | null; length_m: number | null }
+/** Tag leído con `tag_cables` embebido → los datos del cable con los nombres de la foto (itr_tag_snapshot). */
+export function withCableData<T extends { tag_cables?: CableData | null }>(tag: T | null) {
+  if (!tag) return null
+  const { tag_cables: c, ...rest } = tag
+  return c ? { ...rest, cable_from: c.from_text, cable_to: c.to_text, cable_spec: c.spec, cable_conductors: c.conductors, cable_voltage: c.voltage, cable_length_m: c.length_m } : rest
 }
 
 const norm = (v: unknown) => (v === undefined || v === '' ? null : v)
